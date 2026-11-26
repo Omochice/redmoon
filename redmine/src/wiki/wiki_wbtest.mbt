@@ -58,6 +58,8 @@ test "wiki titles are converted the way Redmine's titleize does" {
   assert_eq(wiki_title_segment("a \t\nb"), "a_b")
   assert_eq(wiki_title_segment("x,y"), "xy")
   assert_eq(wiki_title_segment("a/b?c;d|e:f"), "abcdef")
+  assert_eq(wiki_title_segment(" a"), "_a")
+  assert_eq(wiki_title_segment("\ta b"), "_a_b")
 }
 
 ///|
