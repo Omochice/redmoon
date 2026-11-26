@@ -82,3 +82,38 @@ test "an empty Location header resolves to the current target, query included" {
   assert_eq(resolved.origin, "http://r.example")
   assert_eq(resolved.target, "/attachments/download/1/a.txt?k=v")
 }
+
+///|
+test "a dot segment at the end of a relative Location keeps the trailing slash" {
+  let current : Location = {
+    origin: "http://r.example",
+    target: "/attachments/download/1/a.txt?k=v",
+  }
+  let resolve = fn(location) {
+    resolve_location(current, location).unwrap().target
+  }
+  assert_eq(resolve("."), "/attachments/download/1/")
+  assert_eq(resolve("./b.txt"), "/attachments/download/1/b.txt")
+  assert_eq(resolve(".."), "/attachments/download/")
+}
+
+///|
+test "a relative Location never climbs above the root" {
+  let current : Location = {
+    origin: "http://r.example",
+    target: "/attachments/download/1/a.txt?k=v",
+  }
+  assert_eq(resolve_location(current, "../../../../../x").unwrap().target, "/x")
+}
+
+///|
+test "a Location that begins with a colon is a relative path" {
+  let current : Location = {
+    origin: "http://r.example",
+    target: "/attachments/download/1/a.txt?k=v",
+  }
+  assert_eq(
+    resolve_location(current, ":x").unwrap().target,
+    "/attachments/download/1/:x",
+  )
+}
