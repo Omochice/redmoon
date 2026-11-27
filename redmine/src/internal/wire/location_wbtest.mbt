@@ -29,6 +29,7 @@ test "a Location header resolves whether absolute, rooted, or relative" {
     "https://cdn.example",
   )
   assert_eq(resolve("//cdn.example/b").unwrap().origin, "http://cdn.example")
+  assert_eq(resolve("//cdn.example/b").unwrap().target, "/b")
   assert_eq(resolve("/files/b.txt?z=1").unwrap().target, "/files/b.txt?z=1")
   assert_eq(resolve("b.txt").unwrap().target, "/attachments/download/1/b.txt")
   assert_eq(
@@ -116,4 +117,20 @@ test "a Location that begins with a colon is a relative path" {
     resolve_location(current, ":x").unwrap().target,
     "/attachments/download/1/:x",
   )
+}
+
+///|
+test "an absolute URL without a host is refused" {
+  assert_true(parse_absolute_url("http:///a") is None)
+  assert_true(parse_absolute_url("https://?x") is None)
+}
+
+///|
+test "the fragment of a relative Location is dropped" {
+  let current : Location = {
+    origin: "http://r.example",
+    target: "/attachments/download/1/a.txt?k=v",
+  }
+  let resolved = resolve_location(current, "b.txt#frag").unwrap()
+  assert_eq(resolved.target, "/attachments/download/1/b.txt")
 }
