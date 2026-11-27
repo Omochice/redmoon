@@ -86,3 +86,40 @@ test "every version sharing is listed and round-trips through its wire name" {
     assert_eq(Sharing::from_wire(sharing.to_wire()), Some(sharing))
   }
 }
+
+///|
+test "a create body carries every optional field under Redmine's key" {
+  assert_eq(
+    Create::new(
+      name="v1",
+      description="d",
+      status=Locked,
+      due_date="2026-12-31",
+      sharing=Tree,
+      wiki_page_title="Home",
+    )
+    .to_body()
+    .stringify(),
+    "{\"version\":{\"name\":\"v1\",\"description\":\"d\",\"status\":\"locked\",\"due_date\":\"2026-12-31\",\"sharing\":\"tree\",\"wiki_page_title\":\"Home\"}}",
+  )
+}
+
+///|
+test "an update body carries the name under Redmine's key" {
+  assert_eq(
+    Update::new(name="v2").to_body().stringify(),
+    "{\"version\":{\"name\":\"v2\"}}",
+  )
+}
+
+///|
+test "every version status is sent under Redmine's word" {
+  assert_eq(Status::all().map(Status::to_wire), ["open", "locked", "closed"])
+}
+
+///|
+test "every version sharing is sent under Redmine's word" {
+  assert_eq(Sharing::all().map(Sharing::to_wire), [
+    "none", "descendants", "hierarchy", "tree", "system",
+  ])
+}

@@ -134,3 +134,9 @@ test "a match encodes under Redmine's keys and leaves an absent description out"
     ),
   )
 }
+
+///|
+test "titles_only is sent under Redmine's name when true" {
+  let query = { ..query("login"), titles_only: Some(true), }
+  assert_eq(query.to_query(), [("q", "login"), ("titles_only", "1")])
+}

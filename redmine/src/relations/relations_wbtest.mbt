@@ -73,3 +73,11 @@ test "an unknown relation type is named in the decode error" {
     (_ : Type) => fail("expected a decode error")
   }
 }
+
+///|
+test "every relation type is sent under Redmine's word" {
+  assert_eq(Type::all().map(Type::to_wire), [
+    "relates", "duplicates", "duplicated", "blocks", "blocked", "precedes", "follows",
+    "copied_to", "copied_from",
+  ])
+}

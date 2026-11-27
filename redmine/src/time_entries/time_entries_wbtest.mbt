@@ -103,3 +103,53 @@ test "an update body sends null for a cleared issue or comments" {
     ),
   )
 }
+
+///|
+test "time entry list query sends every filter under Redmine's name" {
+  let query : ListQuery = {
+    project_id: Some(1),
+    user_id: Some(2),
+    spent_on: Some("2026-10-10"),
+    from: Some("2026-10-01"),
+    to: Some("2026-10-31"),
+  }
+  assert_eq(query.to_query(), [
+    ("project_id", "1"),
+    ("user_id", "2"),
+    ("spent_on", "2026-10-10"),
+    ("from", "2026-10-01"),
+    ("to", "2026-10-31"),
+  ])
+}
+
+///|
+test "create body carries every field under Redmine's key" {
+  let create : Create = {
+    hours: 1.5,
+    issue_id: Some(3),
+    project_id: Some(1),
+    spent_on: Some("2026-10-10"),
+    activity_id: Some(8),
+    comments: Some("c"),
+  }
+  assert_eq(
+    create.to_body().stringify(),
+    "{\"time_entry\":{\"hours\":1.5,\"issue_id\":3,\"project_id\":1,\"spent_on\":\"2026-10-10\",\"activity_id\":8,\"comments\":\"c\"}}",
+  )
+}
+
+///|
+test "update body carries every field under Redmine's key" {
+  let update : Update = {
+    hours: Some(2.0),
+    issue_id: Some(Set(3)),
+    project_id: Some(1),
+    spent_on: Some("2026-10-10"),
+    activity_id: Some(8),
+    comments: Some(Set("c")),
+  }
+  assert_eq(
+    update.to_body().stringify(),
+    "{\"time_entry\":{\"hours\":2,\"issue_id\":3,\"project_id\":1,\"spent_on\":\"2026-10-10\",\"activity_id\":8,\"comments\":\"c\"}}",
+  )
+}
