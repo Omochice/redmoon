@@ -103,4 +103,24 @@ test "a membership encodes its principal under Redmine's key" {
       #|{"id":9,"project":{"id":1,"name":"Demo"},"group_anonymous":{"id":2,"name":"Anonymous users"},"roles":[{"id":5,"name":"Reporter","inherited":false}]}
     ),
   )
+  let non_member : Membership = {
+    ..anonymous,
+    principal: NonMemberGroup({ id: 3, name: "Non member users", }),
+  }
+  inspect(
+    non_member.to_json().stringify(),
+    content=(
+      #|{"id":9,"project":{"id":1,"name":"Demo"},"group_non_member":{"id":3,"name":"Non member users"},"roles":[{"id":5,"name":"Reporter","inherited":false}]}
+    ),
+  )
+  let user : Membership = {
+    ..anonymous,
+    principal: User({ id: 5, name: "Jane Doe", }),
+  }
+  inspect(
+    user.to_json().stringify(),
+    content=(
+      #|{"id":9,"project":{"id":1,"name":"Demo"},"user":{"id":5,"name":"Jane Doe"},"roles":[{"id":5,"name":"Reporter","inherited":false}]}
+    ),
+  )
 }

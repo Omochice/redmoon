@@ -29,6 +29,7 @@ test "a Location header resolves whether absolute, rooted, or relative" {
     "https://cdn.example",
   )
   assert_eq(resolve("//cdn.example/b").unwrap().origin, "http://cdn.example")
+  assert_eq(resolve("//cdn.example/b").unwrap().target, "/b")
   assert_eq(resolve("/files/b.txt?z=1").unwrap().target, "/files/b.txt?z=1")
   assert_eq(resolve("b.txt").unwrap().target, "/attachments/download/1/b.txt")
   assert_eq(
@@ -81,4 +82,55 @@ test "an empty Location header resolves to the current target, query included" {
   let resolved = resolve_location(current, "").unwrap()
   assert_eq(resolved.origin, "http://r.example")
   assert_eq(resolved.target, "/attachments/download/1/a.txt?k=v")
+}
+
+///|
+test "a dot segment at the end of a relative Location keeps the trailing slash" {
+  let current : Location = {
+    origin: "http://r.example",
+    target: "/attachments/download/1/a.txt?k=v",
+  }
+  let resolve = fn(location) {
+    resolve_location(current, location).unwrap().target
+  }
+  assert_eq(resolve("."), "/attachments/download/1/")
+  assert_eq(resolve("./b.txt"), "/attachments/download/1/b.txt")
+  assert_eq(resolve(".."), "/attachments/download/")
+}
+
+///|
+test "a relative Location never climbs above the root" {
+  let current : Location = {
+    origin: "http://r.example",
+    target: "/attachments/download/1/a.txt?k=v",
+  }
+  assert_eq(resolve_location(current, "../../../../../x").unwrap().target, "/x")
+}
+
+///|
+test "a Location that begins with a colon is a relative path" {
+  let current : Location = {
+    origin: "http://r.example",
+    target: "/attachments/download/1/a.txt?k=v",
+  }
+  assert_eq(
+    resolve_location(current, ":x").unwrap().target,
+    "/attachments/download/1/:x",
+  )
+}
+
+///|
+test "an absolute URL without a host is refused" {
+  assert_true(parse_absolute_url("http:///a") is None)
+  assert_true(parse_absolute_url("https://?x") is None)
+}
+
+///|
+test "the fragment of a relative Location is dropped" {
+  let current : Location = {
+    origin: "http://r.example",
+    target: "/attachments/download/1/a.txt?k=v",
+  }
+  let resolved = resolve_location(current, "b.txt#frag").unwrap()
+  assert_eq(resolved.target, "/attachments/download/1/b.txt")
 }
