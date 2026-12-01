@@ -18,7 +18,7 @@ fn text_path(field : String) -> @schema.Field[String?] {
 async fn read_bounded(reader : &@io.Reader, path : String) -> Bytes {
   let buffer = Buffer()
   while reader.read_some() is Some(chunk) {
-    buffer.write_bytes(chunk)
+    buffer.write_bytesview(chunk)
     if buffer.length() > MAX_TEXT_SIZE {
       raise FileError(
         message="\{path} exceeds the limit of \{MAX_TEXT_SIZE} bytes (1 MiB)",
