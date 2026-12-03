@@ -32,7 +32,7 @@ async test "a list spanning more than one page returns each issue once" {
   for i = 0; i <= page_size; i = i + 1 {
     probes.push(@livetest.create_probe_issue(redmine, "redmoon-page-\{i}"))
   }
-  let query = @issues.ListQuery::new(status_id=All)
+  let query = @issues.ListQuery::new(status_id=All, project_id=1)
   let every = redmine |> @issues.list(query)
   let every_id = distinct_ids(every)
   assert_eq(every_id.length(), every.length())
