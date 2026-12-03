@@ -264,9 +264,9 @@
                 registry = mooncake-index;
               };
             in
-            # The debug info moon-nix leaves in the binary names the toolchain and the build tree.
-            # Stripping it is enough; removing every store path would also break the Linux dynamic loader and rpath.
-            pkgs.runCommandCC "redmoon"
+            # moon-nix does not check what the binary refers to.
+            # This copy fails the build when the toolchain or the build tree would end up in its closure.
+            pkgs.runCommand "redmoon"
               {
                 disallowedReferences = [
                   toolchain
@@ -276,8 +276,7 @@
               }
               ''
                 mkdir -p $out/bin
-                install -m755 ${project}/bin/main $out/bin/redmoon
-                $STRIP -S $out/bin/redmoon
+                install -m755 ${project}/bin/redmoon $out/bin/redmoon
               '';
           default = redmoon;
         };
