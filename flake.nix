@@ -276,7 +276,7 @@
               }
               ''
                 mkdir -p $out/bin
-                install -m755 ${project}/bin/main $out/bin/redmoon
+                install -m755 ${project}/bin/redmoon $out/bin/redmoon
                 $STRIP -S $out/bin/redmoon
               '';
           default = redmoon;
