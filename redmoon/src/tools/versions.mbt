@@ -8,6 +8,9 @@ priv enum VersionAction {
 }
 
 ///|
+let version_custom_fields_text : String = "Custom field values, each naming its field by id; `show` on a version of the same project lists the fields and their ids under `custom_fields`. Every value is text, even for a number or checkbox field (`\"3\"`, `\"1\"` for checked), and a multi-value field takes an array of strings."
+
+///|
 fn version_status() -> @schema.Schema[@versions.Status] {
   wire_choice(@versions.Status::all(), @versions.Status::to_wire)
 }
@@ -74,6 +77,17 @@ fn versions_input(mode : Mode) -> @schema.Schema[VersionAction] {
       wiki_page_title_schema, "Title of the wiki page in the same project that the version links to; `null` unlinks it.",
     ),
   )
+  let custom_fields = @schema.optional(
+    "custom_fields",
+    custom_field_inputs(custom_field_value).describe(version_custom_fields_text),
+  )
+  let emptiable_custom_fields = @schema.optional(
+    "custom_fields",
+    custom_field_inputs(emptiable_custom_field_value).describe(
+      version_custom_fields_text +
+      " `null` empties a field, and a field left out keeps its value.",
+    ),
+  )
   let create_name = @schema.required("name", name_schema)
   let read = [
     (
@@ -99,6 +113,7 @@ fn versions_input(mode : Mode) -> @schema.Schema[VersionAction] {
           due_date.as_member(),
           sharing.as_member(),
           wiki_page_title.as_member(),
+          custom_fields.as_member(),
         ],
         v => {
           VersionAction::Create(
@@ -110,6 +125,7 @@ fn versions_input(mode : Mode) -> @schema.Schema[VersionAction] {
               due_date?=v.get(due_date),
               sharing?=v.get(sharing),
               wiki_page_title?=v.get(wiki_page_title),
+              custom_fields?=v.get(custom_fields),
             ),
           )
         },
@@ -126,6 +142,7 @@ fn versions_input(mode : Mode) -> @schema.Schema[VersionAction] {
           clear_due_date.as_member(),
           sharing.as_member(),
           clear_wiki_page_title.as_member(),
+          emptiable_custom_fields.as_member(),
         ],
         v => {
           VersionAction::Update(
@@ -137,6 +154,7 @@ fn versions_input(mode : Mode) -> @schema.Schema[VersionAction] {
               due_date?=v.get(clear_due_date),
               sharing?=v.get(sharing),
               wiki_page_title?=v.get(clear_wiki_page_title),
+              custom_fields?=v.get(emptiable_custom_fields),
             ),
           )
         },

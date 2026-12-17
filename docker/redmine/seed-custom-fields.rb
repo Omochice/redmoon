@@ -27,3 +27,12 @@ platforms.update!(
   trackers: [tracker],
   projects: [project],
 )
+
+# A version custom field has no trackers or projects and applies to every version,
+# so it stays optional lest it reject the versions the other live tests create in demo.
+codename = VersionCustomField.find_or_initialize_by(name: "redmoon Codename")
+codename.update!(
+  field_format: "string",
+  is_required: false,
+  visible: true,
+)

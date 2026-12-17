@@ -125,6 +125,28 @@ pub impl @json.FromJson for Sharing with fn from_json(json, path) {
 }
 
 ///|
+/// A custom field as it appears on a version.
+#derive(FromJson, ToJson, Eq, Debug)
+pub(all) struct CustomField {
+  id : Int32
+  name : String
+  value : @redmine.CustomFieldValue?
+  multiple : Bool?
+}
+
+///|
+pub extend CustomField with @json.FromJson::{from_json}
+
+///|
+pub extend CustomField with ToJson::{to_json}
+
+///|
+pub extend CustomField with Eq::{equal, not_equal}
+
+///|
+pub extend CustomField with @debug.Debug::{to_repr}
+
+///|
 /// A project version (milestone).
 #derive(FromJson, ToJson, Eq, Debug)
 pub(all) struct Version {
@@ -138,6 +160,7 @@ pub(all) struct Version {
   wiki_page_title : String?
   created_on : String
   updated_on : String
+  custom_fields : Array[CustomField]?
 }
 
 ///|
@@ -162,6 +185,7 @@ pub struct Create {
   due_date : String?
   sharing : Sharing?
   wiki_page_title : String?
+  custom_fields : Array[@redmine.CustomFieldInput]?
 }
 
 ///|
@@ -191,8 +215,17 @@ pub fn Create::new(
   due_date? : String,
   sharing? : Sharing,
   wiki_page_title? : String,
+  custom_fields? : Array[@redmine.CustomFieldInput],
 ) -> Create {
-  { name, description, status, due_date, sharing, wiki_page_title, }
+  {
+    name,
+    description,
+    status,
+    due_date,
+    sharing,
+    wiki_page_title,
+    custom_fields,
+  }
 }
 
 ///|
@@ -206,6 +239,7 @@ pub struct Update {
   due_date : @redmine.Clearable[String]?
   sharing : Sharing?
   wiki_page_title : @redmine.Clearable[String]?
+  custom_fields : Array[@redmine.CustomFieldInput]?
 }
 
 ///|
@@ -232,8 +266,17 @@ pub fn Update::new(
   due_date? : @redmine.Clearable[String],
   sharing? : Sharing,
   wiki_page_title? : @redmine.Clearable[String],
+  custom_fields? : Array[@redmine.CustomFieldInput],
 ) -> Update {
-  { name, description, status, due_date, sharing, wiki_page_title, }
+  {
+    name,
+    description,
+    status,
+    due_date,
+    sharing,
+    wiki_page_title,
+    custom_fields,
+  }
 }
 
 ///|
@@ -371,6 +414,7 @@ fn Create::to_body(self : Create) -> Json {
     ("due_date", self.due_date.map(ToJson::to_json)),
     ("sharing", self.sharing.map(ToJson::to_json)),
     ("wiki_page_title", self.wiki_page_title.map(ToJson::to_json)),
+    ("custom_fields", @redmine.CustomFieldInput::to_member(self.custom_fields)),
   ])
   Json::object({ "version": version })
 }
@@ -393,6 +437,7 @@ fn Update::to_body(self : Update) -> Json {
       "wiki_page_title",
       @redmine.Clearable::to_member(self.wiki_page_title, set=ToJson::to_json),
     ),
+    ("custom_fields", @redmine.CustomFieldInput::to_member(self.custom_fields)),
   ])
   Json::object({ "version": version })
 }

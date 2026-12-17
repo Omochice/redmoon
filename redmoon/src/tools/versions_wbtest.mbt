@@ -23,6 +23,7 @@ fn fake_version(name : String) -> @versions.Version {
     wiki_page_title: None,
     created_on: "2026-01-01T00:00:00Z",
     updated_on: "2026-01-02T00:00:00Z",
+    custom_fields: None,
   }
 }
 
@@ -413,12 +414,105 @@ async test "a wiki_page_title of exactly 255 characters is accepted on create an
 }
 
 ///|
+async test "create sends single-value and multi-value custom fields to the port" {
+  let fake = FakeVersions::new()
+  let called = call_tool(versions_tools(fake), "redmine_versions", {
+    "create": {
+      "project_id": 1,
+      "name": "Sprint",
+      "custom_fields": [
+        { "id": 3, "value": "Apollo" },
+        { "id": 4, "value": ["linux", "macos"] },
+      ],
+    },
+  })
+  assert_eq(called.is_error, false, msg=called.text)
+  assert_eq(
+    fake.created[0].1.custom_fields,
+    Some([
+      { id: 3, value: Single("Apollo"), },
+      { id: 4, value: Multiple(["linux", "macos"]), },
+    ]),
+  )
+}
+
+///|
+async test "create rejects a null custom field value, since only update empties a field" {
+  assert_eq(
+    rejected_version({
+      "create": {
+        "project_id": 1,
+        "name": "Sprint",
+        "custom_fields": [{ "id": 3, "value": null }],
+      },
+    }),
+    "{\"status\":0,\"errors\":[\"invalid arguments: create.custom_fields.0.value: no alternative matched: expected a string; expected an array\"]}",
+  )
+}
+
+///|
+async test "update sends version custom fields as given, empty values included" {
+  let fake = FakeVersions::new()
+  let called = call_tool(versions_tools(fake), "redmine_versions", {
+    "update": {
+      "id": 7,
+      "custom_fields": [
+        { "id": 3, "value": "Apollo" },
+        { "id": 4, "value": ["linux"] },
+        { "id": 5, "value": "" },
+        { "id": 6, "value": [] },
+      ],
+    },
+  })
+  assert_eq(called.text, "{\"ok\":true}")
+  assert_eq(
+    fake.updated[0].1.custom_fields,
+    Some([
+      { id: 3, value: Single("Apollo"), },
+      { id: 4, value: Multiple(["linux"]), },
+      { id: 5, value: Single(""), },
+      { id: 6, value: Multiple([]), },
+    ]),
+  )
+}
+
+///|
+async test "update empties a version custom field given null, sending the empty string Redmine reads as empty" {
+  let fake = FakeVersions::new()
+  let called = call_tool(versions_tools(fake), "redmine_versions", {
+    "update": { "id": 7, "custom_fields": [{ "id": 3, "value": null }] },
+  })
+  assert_eq(called.text, "{\"ok\":true}")
+  assert_eq(
+    fake.updated[0].1.custom_fields,
+    Some([{ id: 3, value: Single(""), }]),
+  )
+}
+
+///|
+async test "version custom_fields advertises that a version's show lists the ids, that values are text, and that only update empties one, with null" {
+  let listing = list_tools(versions_tools(FakeVersions::new()))
+  guard at(listing, ["tools"]) is [tool] else { fail("expected one tool") }
+  for action in ["create", "update"] {
+    guard at(tool, [
+        "inputSchema", "properties", action, "properties", "custom_fields", "description",
+      ])
+      is String(text) else {
+      fail("no description on \{action}")
+    }
+    assert_true(text.contains("`show` on a version"), msg=text)
+    assert_true(text.contains("`\"3\"`"), msg=text)
+    assert_eq(text.contains("`null` empties"), action == "update", msg=text)
+  }
+}
+
+///|
 async test "tools/list advertises the versions tool in full mode" {
   let listed = list_tools(versions_tools(FakeVersions::new()))
   inspect(
     listed.stringify(),
     content=(
-      #|{"tools":[{"name":"redmine_versions","description":"Create, read, update, and delete Redmine project versions (milestones).\nPass exactly one key, the operation name, whose value is an object of that operation's arguments: `{\"<operation>\": {...}}`.","inputSchema":{"type":"object","properties":{"list":{"type":"object","properties":{"project_id":{"anyOf":[{"type":"integer","minimum":1},{"type":"string","pattern":"^\\S+$"}],"description":"Numeric project id, or the project identifier from a Redmine URL (the <identifier> in /projects/<identifier>/...)."}},"required":["project_id"],"additionalProperties":false},"show":{"type":"object","properties":{"id":{"type":"integer","minimum":1}},"required":["id"],"additionalProperties":false},"create":{"type":"object","properties":{"project_id":{"anyOf":[{"type":"integer","minimum":1},{"type":"string","pattern":"^\\S+$"}],"description":"Numeric project id, or the project identifier from a Redmine URL (the <identifier> in /projects/<identifier>/...)."},"name":{"type":"string","maxLength":60,"pattern":"\\S","description":"Name of the version, unique within its project."},"description":{"type":"string","maxLength":255,"description":"Free text shown on the version's page."},"status":{"type":"string","enum":["open","locked","closed"],"description":"`open` accepts new issues, `locked` refuses them while keeping the version listed, and `closed` ends it."},"due_date":{"type":"string","format":"date","description":"Day the version is due, as an ISO date (`YYYY-MM-DD`)."},"sharing":{"type":"string","enum":["none","descendants","hierarchy","tree","system"],"description":"Which other projects can assign issues to the version: `none`, the project's `descendants`, its `hierarchy` (ancestors and descendants), its whole `tree`, or `system` for every project."},"wiki_page_title":{"type":"string","maxLength":255,"description":"Title of the wiki page in the same project that the version links to."}},"required":["project_id","name"],"additionalProperties":false},"update":{"type":"object","properties":{"id":{"type":"integer","minimum":1},"name":{"type":"string","maxLength":60,"pattern":"\\S","description":"Name of the version, unique within its project."},"description":{"anyOf":[{"type":"string","maxLength":255},{"type":"null"}],"description":"Free text shown on the version's page; `null` empties it."},"status":{"type":"string","enum":["open","locked","closed"],"description":"`open` accepts new issues, `locked` refuses them while keeping the version listed, and `closed` ends it."},"due_date":{"anyOf":[{"type":"string","format":"date"},{"type":"null"}],"description":"Day the version is due, as an ISO date (`YYYY-MM-DD`); `null` clears it."},"sharing":{"type":"string","enum":["none","descendants","hierarchy","tree","system"],"description":"Which other projects can assign issues to the version: `none`, the project's `descendants`, its `hierarchy` (ancestors and descendants), its whole `tree`, or `system` for every project."},"wiki_page_title":{"anyOf":[{"type":"string","maxLength":255},{"type":"null"}],"description":"Title of the wiki page in the same project that the version links to; `null` unlinks it."}},"required":["id"],"additionalProperties":false},"delete":{"type":"object","properties":{"id":{"type":"integer","minimum":1}},"required":["id"],"additionalProperties":false}},"minProperties":1,"maxProperties":1,"additionalProperties":false}}]}
+      #|{"tools":[{"name":"redmine_versions","description":"Create, read, update, and delete Redmine project versions (milestones).\nPass exactly one key, the operation name, whose value is an object of that operation's arguments: `{\"<operation>\": {...}}`.","inputSchema":{"type":"object","properties":{"list":{"type":"object","properties":{"project_id":{"anyOf":[{"type":"integer","minimum":1},{"type":"string","pattern":"^\\S+$"}],"description":"Numeric project id, or the project identifier from a Redmine URL (the <identifier> in /projects/<identifier>/...)."}},"required":["project_id"],"additionalProperties":false},"show":{"type":"object","properties":{"id":{"type":"integer","minimum":1}},"required":["id"],"additionalProperties":false},"create":{"type":"object","properties":{"project_id":{"anyOf":[{"type":"integer","minimum":1},{"type":"string","pattern":"^\\S+$"}],"description":"Numeric project id, or the project identifier from a Redmine URL (the <identifier> in /projects/<identifier>/...)."},"name":{"type":"string","maxLength":60,"pattern":"\\S","description":"Name of the version, unique within its project."},"description":{"type":"string","maxLength":255,"description":"Free text shown on the version's page."},"status":{"type":"string","enum":["open","locked","closed"],"description":"`open` accepts new issues, `locked` refuses them while keeping the version listed, and `closed` ends it."},"due_date":{"type":"string","format":"date","description":"Day the version is due, as an ISO date (`YYYY-MM-DD`)."},"sharing":{"type":"string","enum":["none","descendants","hierarchy","tree","system"],"description":"Which other projects can assign issues to the version: `none`, the project's `descendants`, its `hierarchy` (ancestors and descendants), its whole `tree`, or `system` for every project."},"wiki_page_title":{"type":"string","maxLength":255,"description":"Title of the wiki page in the same project that the version links to."},"custom_fields":{"type":"array","items":{"type":"object","properties":{"id":{"type":"integer","minimum":1},"value":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}},"required":["id","value"],"additionalProperties":false},"description":"Custom field values, each naming its field by id; `show` on a version of the same project lists the fields and their ids under `custom_fields`. Every value is text, even for a number or checkbox field (`\"3\"`, `\"1\"` for checked), and a multi-value field takes an array of strings."}},"required":["project_id","name"],"additionalProperties":false},"update":{"type":"object","properties":{"id":{"type":"integer","minimum":1},"name":{"type":"string","maxLength":60,"pattern":"\\S","description":"Name of the version, unique within its project."},"description":{"anyOf":[{"type":"string","maxLength":255},{"type":"null"}],"description":"Free text shown on the version's page; `null` empties it."},"status":{"type":"string","enum":["open","locked","closed"],"description":"`open` accepts new issues, `locked` refuses them while keeping the version listed, and `closed` ends it."},"due_date":{"anyOf":[{"type":"string","format":"date"},{"type":"null"}],"description":"Day the version is due, as an ISO date (`YYYY-MM-DD`); `null` clears it."},"sharing":{"type":"string","enum":["none","descendants","hierarchy","tree","system"],"description":"Which other projects can assign issues to the version: `none`, the project's `descendants`, its `hierarchy` (ancestors and descendants), its whole `tree`, or `system` for every project."},"wiki_page_title":{"anyOf":[{"type":"string","maxLength":255},{"type":"null"}],"description":"Title of the wiki page in the same project that the version links to; `null` unlinks it."},"custom_fields":{"type":"array","items":{"type":"object","properties":{"id":{"type":"integer","minimum":1},"value":{"anyOf":[{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},{"type":"null"}]}},"required":["id","value"],"additionalProperties":false},"description":"Custom field values, each naming its field by id; `show` on a version of the same project lists the fields and their ids under `custom_fields`. Every value is text, even for a number or checkbox field (`\"3\"`, `\"1\"` for checked), and a multi-value field takes an array of strings. `null` empties a field, and a field left out keeps its value."}},"required":["id"],"additionalProperties":false},"delete":{"type":"object","properties":{"id":{"type":"integer","minimum":1}},"required":["id"],"additionalProperties":false}},"minProperties":1,"maxProperties":1,"additionalProperties":false}}]}
     ),
   )
 }

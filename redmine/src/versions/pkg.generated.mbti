@@ -29,11 +29,25 @@ pub struct Create {
   due_date : String?
   sharing : Sharing?
   wiki_page_title : String?
+  custom_fields : Array[@redmine.CustomFieldInput]?
 }
 pub fn Create::equal(Self, Self) -> Bool
-pub fn Create::new(name~ : String, description? : String, status? : Status, due_date? : String, sharing? : Sharing, wiki_page_title? : String) -> Self
+pub fn Create::new(name~ : String, description? : String, status? : Status, due_date? : String, sharing? : Sharing, wiki_page_title? : String, custom_fields? : Array[@redmine.CustomFieldInput]) -> Self
 pub fn Create::not_equal(Self, Self) -> Bool
 pub fn Create::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct CustomField {
+  id : Int32
+  name : String
+  value : @redmine.CustomFieldValue?
+  multiple : Bool?
+}
+pub fn CustomField::equal(Self, Self) -> Bool
+pub fn CustomField::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
+pub fn CustomField::not_equal(Self, Self) -> Bool
+pub fn CustomField::to_json(Self) -> @json.Json
+pub fn CustomField::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Sharing {
@@ -77,9 +91,10 @@ pub struct Update {
   due_date : @redmine.Clearable[String]?
   sharing : Sharing?
   wiki_page_title : @redmine.Clearable[String]?
+  custom_fields : Array[@redmine.CustomFieldInput]?
 }
 pub fn Update::equal(Self, Self) -> Bool
-pub fn Update::new(name? : String, description? : @redmine.Clearable[String], status? : Status, due_date? : @redmine.Clearable[String], sharing? : Sharing, wiki_page_title? : @redmine.Clearable[String]) -> Self
+pub fn Update::new(name? : String, description? : @redmine.Clearable[String], status? : Status, due_date? : @redmine.Clearable[String], sharing? : Sharing, wiki_page_title? : @redmine.Clearable[String], custom_fields? : Array[@redmine.CustomFieldInput]) -> Self
 pub fn Update::not_equal(Self, Self) -> Bool
 pub fn Update::to_repr(Self) -> @debug.Repr
 
@@ -95,6 +110,7 @@ pub(all) struct Version {
   wiki_page_title : String?
   created_on : String
   updated_on : String
+  custom_fields : Array[CustomField]?
 }
 pub fn Version::equal(Self, Self) -> Bool
 pub fn Version::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError

@@ -54,3 +54,55 @@ async test "a missing version raises Response 404" {
     _ => fail("expected an error")
   }
 }
+
+///|
+async test "a version custom field is set on create and emptied on update" {
+  let redmine = @livetest.redmine()
+  let probe = redmine
+    |> @versions.create(
+      Identifier("demo"),
+      @versions.Create::new(name="redmoon version probe \{@async.now()}"),
+    )
+  defer @livetest.cleanup(() => redmine |> @versions.delete(probe.id))
+  // A version lists every version custom field, unset ones included,
+  // so the probe reveals the seeded field's id without the administrator-only listing.
+  guard probe.custom_fields
+    .unwrap_or([])
+    .search_by(field => field.name == "redmoon Codename")
+    is Some(index) else {
+    fail("redmoon Codename is not seeded; run `task redmine:seed`")
+  }
+  let codename = probe.custom_fields.unwrap()[index].id
+  let created = redmine
+    |> @versions.create(
+      Identifier("demo"),
+      @versions.Create::new(name="redmoon version codename \{@async.now()}", custom_fields=[
+        { id: codename, value: Single("Apollo"), },
+      ]),
+    )
+  defer @livetest.cleanup(() => redmine |> @versions.delete(created.id))
+  assert_eq(
+    shown_codename(redmine, created.id, codename),
+    Some(Single("Apollo")),
+  )
+  redmine
+  |> @versions.update(
+    created.id,
+    @versions.Update::new(custom_fields=[{ id: codename, value: Single(""), }]),
+  )
+  assert_eq(shown_codename(redmine, created.id, codename), Some(Single("")))
+}
+
+///|
+async fn shown_codename(
+  redmine : @redmine.Redmine,
+  id : Int32,
+  field : Int32,
+) -> @redmine.CustomFieldValue? {
+  let shown = redmine |> @versions.show(id)
+  guard shown.custom_fields.unwrap_or([]).search_by(f => f.id == field)
+    is Some(index) else {
+    fail("custom field \{field} missing from version \{id}")
+  }
+  shown.custom_fields.unwrap()[index].value
+}
