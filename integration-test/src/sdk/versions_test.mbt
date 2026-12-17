@@ -58,21 +58,7 @@ async test "a missing version raises Response 404" {
 ///|
 async test "a version custom field is set on create and emptied on update" {
   let redmine = @livetest.redmine()
-  let probe = redmine
-    |> @versions.create(
-      Identifier("demo"),
-      @versions.Create::new(name="redmoon version probe \{@async.now()}"),
-    )
-  defer @livetest.cleanup(() => redmine |> @versions.delete(probe.id))
-  // A version lists every version custom field, unset ones included,
-  // so the probe reveals the seeded field's id without the administrator-only listing.
-  guard probe.custom_fields
-    .unwrap_or([])
-    .search_by(field => field.name == "redmoon Codename")
-    is Some(index) else {
-    fail("redmoon Codename is not seeded; run `task redmine:seed`")
-  }
-  let codename = probe.custom_fields.unwrap()[index].id
+  let codename = @livetest.seeded_custom_field(redmine, "redmoon Codename")
   let created = redmine
     |> @versions.create(
       Identifier("demo"),
@@ -82,7 +68,10 @@ async test "a version custom field is set on create and emptied on update" {
     )
   defer @livetest.cleanup(() => redmine |> @versions.delete(created.id))
   assert_eq(
-    shown_codename(redmine, created.id, codename),
+    shown_custom_value(
+      (redmine |> @versions.show(created.id)).custom_fields,
+      codename,
+    ),
     Some(Single("Apollo")),
   )
   redmine
@@ -90,19 +79,22 @@ async test "a version custom field is set on create and emptied on update" {
     created.id,
     @versions.Update::new(custom_fields=[{ id: codename, value: Single(""), }]),
   )
-  assert_eq(shown_codename(redmine, created.id, codename), Some(Single("")))
+  assert_eq(
+    shown_custom_value(
+      (redmine |> @versions.show(created.id)).custom_fields,
+      codename,
+    ),
+    Some(Single("")),
+  )
 }
 
 ///|
-async fn shown_codename(
-  redmine : @redmine.Redmine,
+fn shown_custom_value(
+  fields : Array[@redmine.CustomField]?,
   id : Int32,
-  field : Int32,
-) -> @redmine.CustomFieldValue? {
-  let shown = redmine |> @versions.show(id)
-  guard shown.custom_fields.unwrap_or([]).search_by(f => f.id == field)
-    is Some(index) else {
-    fail("custom field \{field} missing from version \{id}")
+) -> @redmine.CustomFieldValue? raise {
+  guard fields.unwrap_or([]).iter().find_first(f => f.id == id) is Some(field) else {
+    fail("custom field \{id} is missing")
   }
-  shown.custom_fields.unwrap()[index].value
+  field.value
 }

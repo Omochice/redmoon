@@ -20,7 +20,7 @@ async test "enumerations come from a real Redmine" {
 ///|
 async test "an issue priority's custom field value comes through the tool" {
   let redmine = @livetest.redmine()
-  let escalation = seeded_custom_field(redmine, "redmoon Escalation")
+  let escalation = @livetest.seeded_custom_field(redmine, "redmoon Escalation")
   let called = call_tool(
     [@tools.enumerations_tool(redmine)],
     "redmine_enumerations",

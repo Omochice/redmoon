@@ -41,7 +41,7 @@ async test "versions go through the tool" {
 async test "a version is created with a custom field and the field is emptied with null through the tool" {
   let redmine = @livetest.redmine()
   let tools = [@tools.versions_tool(redmine, Full)]
-  let codename = seeded_custom_field(redmine, "redmoon Codename")
+  let codename = @livetest.seeded_custom_field(redmine, "redmoon Codename")
   let created = call_tool(tools, "redmine_versions", {
     "create": {
       "project_id": "demo",

@@ -64,7 +64,7 @@ async test "a time entry is created with a custom field and the field is emptied
   @livetest.ensure_time_tracking(redmine)
   let tools = [@tools.time_entries_tool(redmine, Full)]
   let activity_id = (redmine |> @enumerations.time_entry_activities())[0].id
-  let ticket_ref = seeded_custom_field(redmine, "redmoon Ticket ref")
+  let ticket_ref = @livetest.seeded_custom_field(redmine, "redmoon Ticket ref")
   let created = call_tool(tools, "redmine_time_entries", {
     "create": {
       "hours": 0.25,
