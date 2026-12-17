@@ -74,7 +74,7 @@ fn versions_input(mode : Mode) -> @schema.Schema[VersionAction] {
       wiki_page_title_schema, "Title of the wiki page in the same project that the version links to; `null` unlinks it.",
     ),
   )
-  let custom_fields_ids_hint = "`show` on a version of the same project"
+  let custom_fields_ids_hint = "`show` on any version"
   let custom_fields = custom_fields_field(
     custom_fields_ids_hint,
     emptiable=false,
