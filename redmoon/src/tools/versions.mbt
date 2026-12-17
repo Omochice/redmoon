@@ -8,9 +8,6 @@ priv enum VersionAction {
 }
 
 ///|
-let version_custom_fields_text : String = "Custom field values, each naming its field by id; `show` on a version of the same project lists the fields and their ids under `custom_fields`. Every value is text, even for a number or checkbox field (`\"3\"`, `\"1\"` for checked), and a multi-value field takes an array of strings."
-
-///|
 fn version_status() -> @schema.Schema[@versions.Status] {
   wire_choice(@versions.Status::all(), @versions.Status::to_wire)
 }
@@ -77,16 +74,14 @@ fn versions_input(mode : Mode) -> @schema.Schema[VersionAction] {
       wiki_page_title_schema, "Title of the wiki page in the same project that the version links to; `null` unlinks it.",
     ),
   )
-  let custom_fields = @schema.optional(
-    "custom_fields",
-    custom_field_inputs(custom_field_value).describe(version_custom_fields_text),
+  let custom_fields_ids_hint = "`show` on a version of the same project"
+  let custom_fields = custom_fields_field(
+    custom_fields_ids_hint,
+    emptiable=false,
   )
-  let emptiable_custom_fields = @schema.optional(
-    "custom_fields",
-    custom_field_inputs(emptiable_custom_field_value).describe(
-      version_custom_fields_text +
-      " `null` empties a field, and a field left out keeps its value.",
-    ),
+  let emptiable_custom_fields = custom_fields_field(
+    custom_fields_ids_hint,
+    emptiable=true,
   )
   let create_name = @schema.required("name", name_schema)
   let read = [

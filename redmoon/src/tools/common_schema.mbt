@@ -76,22 +76,44 @@ let custom_field_value : @schema.Schema[@redmine.CustomFieldValue] = @schema.uni
 )
 
 ///|
-fn custom_field_inputs(
-  value : @schema.Schema[@redmine.CustomFieldValue],
-) -> @schema.Schema[Array[@redmine.CustomFieldInput]] {
-  let id = @schema.required("id", record_id())
-  let value = @schema.required("value", value)
-  @schema.array(
-    @schema.record([id.as_member(), value.as_member()], v => @redmine.CustomFieldInput::{
-      id: v.get(id),
-      value: v.get(value),
-    }),
-  )
-}
-
-///|
 /// Maps `null` to the empty string rather than to `Clear`,
 /// because Redmine empties a custom field of either kind when sent `""`.
 let emptiable_custom_field_value : @schema.Schema[@redmine.CustomFieldValue] = @schema.nullable(
   custom_field_value,
 ).map(value => value.unwrap_or(@redmine.CustomFieldValue::Single("")))
+
+///|
+/// The `custom_fields` argument of a write action.
+/// `ids_hint` names the call that lists the resource's fields and their ids,
+/// and `emptiable` lets `null` empty a field, as an update needs.
+fn custom_fields_field(
+  ids_hint : String,
+  emptiable~ : Bool,
+) -> @schema.Field[Array[@redmine.CustomFieldInput]?] {
+  let id = @schema.required("id", record_id())
+  let value = @schema.required(
+    "value",
+    if emptiable {
+      emptiable_custom_field_value
+    } else {
+      custom_field_value
+    },
+  )
+  let description = "Custom field values, each naming its field by id; \{ids_hint} lists the fields and their ids under `custom_fields`. Every value is text, even for a number or checkbox field (`\"3\"`, `\"1\"` for checked), and a multi-value field takes an array of strings."
+  @schema.optional(
+    "custom_fields",
+    @schema.array(
+      @schema.record([id.as_member(), value.as_member()], v => @redmine.CustomFieldInput::{
+        id: v.get(id),
+        value: v.get(value),
+      }),
+    ).describe(
+      if emptiable {
+        description +
+        " `null` empties a field, and a field left out keeps its value."
+      } else {
+        description
+      },
+    ),
+  )
+}
