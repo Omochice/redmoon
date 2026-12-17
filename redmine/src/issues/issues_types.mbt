@@ -1,26 +1,4 @@
 ///|
-/// A custom field as it appears on an issue.
-#derive(FromJson, ToJson, Eq, Debug)
-pub(all) struct CustomField {
-  id : Int32
-  name : String
-  value : @redmine.CustomFieldValue?
-  multiple : Bool?
-}
-
-///|
-pub extend CustomField with @json.FromJson::{from_json}
-
-///|
-pub extend CustomField with ToJson::{to_json}
-
-///|
-pub extend CustomField with Eq::{equal, not_equal}
-
-///|
-pub extend CustomField with @debug.Debug::{to_repr}
-
-///|
 /// An issue status; `is_closed` is absent where Redmine does not report it.
 #derive(FromJson, ToJson, Eq, Debug)
 pub(all) struct Status {
@@ -180,7 +158,7 @@ pub(all) struct Issue {
   created_on : String
   updated_on : String
   closed_on : String?
-  custom_fields : Array[CustomField]?
+  custom_fields : Array[@redmine.CustomField]?
   journals : Array[Journal]?
   attachments : Array[@attachments.Attachment]?
   relations : Array[Relation]?

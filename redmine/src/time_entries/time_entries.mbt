@@ -12,7 +12,7 @@ pub(all) struct Entry {
   spent_on : String
   created_on : String
   updated_on : String
-  custom_fields : Array[CustomField]?
+  custom_fields : Array[@redmine.CustomField]?
 }
 
 ///|
@@ -45,28 +45,6 @@ pub extend Issue with Eq::{equal, not_equal}
 
 ///|
 pub extend Issue with @debug.Debug::{to_repr}
-
-///|
-/// A custom field as it appears on a time entry.
-#derive(FromJson, ToJson, Eq, Debug)
-pub(all) struct CustomField {
-  id : Int32
-  name : String
-  value : @redmine.CustomFieldValue?
-  multiple : Bool?
-}
-
-///|
-pub extend CustomField with @json.FromJson::{from_json}
-
-///|
-pub extend CustomField with ToJson::{to_json}
-
-///|
-pub extend CustomField with Eq::{equal, not_equal}
-
-///|
-pub extend CustomField with @debug.Debug::{to_repr}
 
 ///|
 /// Filters for listing time entries; `None` leaves a filter out.

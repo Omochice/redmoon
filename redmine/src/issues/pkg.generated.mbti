@@ -67,19 +67,6 @@ pub struct Create {
 }
 pub fn Create::new(project_id~ : Int32, tracker_id~ : Int32, status_id~ : Int32, priority_id~ : Int32, subject~ : String, description? : String, category_id? : Int32, fixed_version_id? : Int32, assigned_to_id? : Int32, parent_issue_id? : Int32, watcher_user_ids? : Array[Int32], is_private? : Bool, estimated_hours? : Double, start_date? : String, due_date? : String, custom_fields? : Array[@redmine.CustomFieldInput], uploads? : Array[@attachments.UploadToken]) -> Self
 
-#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
-pub(all) struct CustomField {
-  id : Int32
-  name : String
-  value : @redmine.CustomFieldValue?
-  multiple : Bool?
-}
-pub fn CustomField::equal(Self, Self) -> Bool
-pub fn CustomField::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
-pub fn CustomField::not_equal(Self, Self) -> Bool
-pub fn CustomField::to_json(Self) -> @json.Json
-pub fn CustomField::to_repr(Self) -> @debug.Repr
-
 #derive(Eq, @debug.Debug)
 pub(all) enum DateFilter {
   Past(PastDateFilter)
@@ -153,7 +140,7 @@ pub(all) struct Issue {
   created_on : String
   updated_on : String
   closed_on : String?
-  custom_fields : Array[CustomField]?
+  custom_fields : Array[@redmine.CustomField]?
   journals : Array[Journal]?
   attachments : Array[@attachments.Attachment]?
   relations : Array[Relation]?
