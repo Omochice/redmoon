@@ -13,17 +13,6 @@
 pub using @attachments {type UploadToken}
 
 ///|
-/// Kept under `@issues` because SDK users name it from here since 1.0.0.
-///
-/// ```mbt check
-/// test {
-///   let field = @issues.CustomFieldInput::{ id: 3, value: Single("high"), }
-///   assert_eq(field, @redmine.CustomFieldInput::{ id: 3, value: Single("high"), })
-/// }
-/// ```
-pub using @redmine {type CustomFieldInput}
-
-///|
 /// Fields of an issue to create; dates are `YYYY-MM-DD`.
 pub struct Create {
   project_id : Int32
@@ -41,7 +30,7 @@ pub struct Create {
   estimated_hours : Double?
   start_date : String?
   due_date : String?
-  custom_fields : Array[CustomFieldInput]?
+  custom_fields : Array[@redmine.CustomFieldInput]?
   uploads : Array[@attachments.UploadToken]?
 }
 
@@ -79,7 +68,7 @@ pub fn Create::new(
   estimated_hours? : Double,
   start_date? : String,
   due_date? : String,
-  custom_fields? : Array[CustomFieldInput],
+  custom_fields? : Array[@redmine.CustomFieldInput],
   uploads? : Array[@attachments.UploadToken],
 ) -> Create {
   {
@@ -124,7 +113,7 @@ pub struct Update {
   fixed_version_id : @redmine.Clearable[Int32]?
   start_date : @redmine.Clearable[String]?
   due_date : @redmine.Clearable[String]?
-  custom_fields : Array[CustomFieldInput]?
+  custom_fields : Array[@redmine.CustomFieldInput]?
   uploads : Array[@attachments.UploadToken]?
 }
 
@@ -160,7 +149,7 @@ pub fn Update::new(
   fixed_version_id? : @redmine.Clearable[Int32],
   start_date? : @redmine.Clearable[String],
   due_date? : @redmine.Clearable[String],
-  custom_fields? : Array[CustomFieldInput],
+  custom_fields? : Array[@redmine.CustomFieldInput],
   uploads? : Array[@attachments.UploadToken],
 ) -> Update {
   {
