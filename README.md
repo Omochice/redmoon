@@ -38,9 +38,13 @@ The MCP client then runs `serve` over stdio.
 ```
 
 `--readonly` drops every create, update, and delete action.
-`--plugin issue_templates` adds the tools of the [redmine_issue_templates](https://github.com/agileware-jp/redmine_issue_templates) plugin.
-`--plugin agile` adds the tools of the [RedmineUP Agile](https://www.redmineup.com/pages/plugins/agile) plugin.
-`--plugin additional_tags` adds the tools of the [Additional Tags](https://github.com/AlphaNodes/additional_tags) plugin.
+`--plugin <name>` adds the tools of a Redmine plugin the instance runs, and it can be repeated.
+The supported names are the following.
+
+- `issue_templates`: [redmine_issue_templates](https://github.com/agileware-jp/redmine_issue_templates)
+- `agile`: [RedmineUP Agile](https://www.redmineup.com/pages/plugins/agile)
+- `additional_tags`: [Additional Tags](https://github.com/AlphaNodes/additional_tags)
+
 `redmoon serve --help` lists every option.
 
 ### logout
