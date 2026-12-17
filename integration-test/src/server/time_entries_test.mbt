@@ -57,3 +57,40 @@ async test "a time entry is created, listed, shown, updated, and deleted" {
   })
   assert_eq(deleted.text, "{\"ok\":true}")
 }
+
+///|
+async test "a time entry is created with a custom field and the field is emptied with null through the tool" {
+  let redmine = @livetest.redmine()
+  @livetest.ensure_time_tracking(redmine)
+  let tools = [@tools.time_entries_tool(redmine, Full)]
+  let activity_id = (redmine |> @enumerations.time_entry_activities())[0].id
+  let ticket_ref = @livetest.seeded_custom_field(redmine, "redmoon Ticket ref")
+  let created = call_tool(tools, "redmine_time_entries", {
+    "create": {
+      "hours": 0.25,
+      "project_id": 1,
+      "spent_on": "2031-06-15",
+      "activity_id": activity_id,
+      "custom_fields": [{ "id": ticket_ref, "value": "T-1" }],
+    },
+  })
+  assert_eq(created.is_error, false, msg=created.text)
+  guard @json.parse(created.text) is { "id": Number(id, ..), .. } else {
+    fail("no id in \{created.text}")
+  }
+  let id = id.to_int()
+  defer @livetest.cleanup(() => {
+    ignore(call_tool(tools, "redmine_time_entries", { "delete": { "id": id } }))
+  })
+  let shown = call_tool(tools, "redmine_time_entries", { "show": { "id": id } })
+  assert_eq(shown_custom_value(@json.parse(shown.text), ticket_ref), "T-1")
+  let emptied = call_tool(tools, "redmine_time_entries", {
+    "update": {
+      "id": id,
+      "custom_fields": [{ "id": ticket_ref, "value": null }],
+    },
+  })
+  assert_eq(emptied.text, "{\"ok\":true}")
+  let shown = call_tool(tools, "redmine_time_entries", { "show": { "id": id } })
+  assert_eq(shown_custom_value(@json.parse(shown.text), ticket_ref), "")
+}

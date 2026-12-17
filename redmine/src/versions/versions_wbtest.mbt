@@ -39,6 +39,7 @@ test "a version decodes from a Redmine response" {
   assert_eq(version.sharing, None)
   assert_eq(version.due_date, None)
   assert_eq(version.description, Some(""))
+  assert_eq(version.custom_fields, None)
 }
 
 ///|
@@ -122,4 +123,63 @@ test "every version sharing is sent under Redmine's word" {
   assert_eq(Sharing::all().map(Sharing::to_wire), [
     "none", "descendants", "hierarchy", "tree", "system",
   ])
+}
+
+///|
+test "a version decodes its single-value, multi-value and empty custom fields" {
+  let json = @json.parse(
+    (
+      #|{"version":{"id":1,"project":{"id":1,"name":"Demo"},"name":"v1","description":"","status":"open","due_date":null,"sharing":"none","wiki_page_title":null,"created_on":"2026-10-15T18:06:44Z","updated_on":"2026-10-15T18:06:44Z","custom_fields":[{"id":1,"name":"Codename","value":"Apollo"},{"id":2,"name":"Platforms","multiple":true,"value":["linux","macos"]},{"id":3,"name":"Note","value":null}]}}
+    ),
+  )
+  let version : Version = @decode.decode_field(
+    @wire.strip_nulls(json),
+    "version",
+  ) catch {
+    _ => fail("decode")
+  }
+  assert_eq(
+    version.custom_fields,
+    Some([
+      {
+        id: 1,
+        name: "Codename",
+        value: Some(Single("Apollo")),
+        multiple: None,
+      },
+      {
+        id: 2,
+        name: "Platforms",
+        value: Some(Multiple(["linux", "macos"])),
+        multiple: Some(true),
+      },
+      { id: 3, name: "Note", value: None, multiple: None, },
+    ]),
+  )
+}
+
+///|
+test "a create body carries custom fields as id and value pairs" {
+  assert_eq(
+    Create::new(name="v1", custom_fields=[
+      { id: 1, value: Single("Apollo"), },
+      { id: 2, value: Multiple(["linux", "macos"]), },
+    ])
+    .to_body()
+    .stringify(),
+    "{\"version\":{\"name\":\"v1\",\"custom_fields\":[{\"id\":1,\"value\":\"Apollo\"},{\"id\":2,\"value\":[\"linux\",\"macos\"]}]}}",
+  )
+}
+
+///|
+test "an update body carries custom fields, an empty value included" {
+  assert_eq(
+    Update::new(custom_fields=[
+      { id: 1, value: Single(""), },
+      { id: 2, value: Multiple([]), },
+    ])
+    .to_body()
+    .stringify(),
+    "{\"version\":{\"custom_fields\":[{\"id\":1,\"value\":\"\"},{\"id\":2,\"value\":[]}]}}",
+  )
 }

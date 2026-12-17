@@ -12,7 +12,7 @@ pub(all) struct Entry {
   spent_on : String
   created_on : String
   updated_on : String
-  custom_fields : Array[CustomField]?
+  custom_fields : Array[@redmine.CustomField]?
 }
 
 ///|
@@ -45,27 +45,6 @@ pub extend Issue with Eq::{equal, not_equal}
 
 ///|
 pub extend Issue with @debug.Debug::{to_repr}
-
-///|
-/// A custom field as it appears on a time entry.
-#derive(FromJson, ToJson, Eq, Debug)
-pub(all) struct CustomField {
-  id : Int32
-  name : String
-  value : @redmine.CustomFieldValue?
-}
-
-///|
-pub extend CustomField with @json.FromJson::{from_json}
-
-///|
-pub extend CustomField with ToJson::{to_json}
-
-///|
-pub extend CustomField with Eq::{equal, not_equal}
-
-///|
-pub extend CustomField with @debug.Debug::{to_repr}
 
 ///|
 /// Filters for listing time entries; `None` leaves a filter out.
@@ -175,6 +154,7 @@ pub struct Create {
   spent_on : String?
   activity_id : Int32?
   comments : String?
+  custom_fields : Array[@redmine.CustomFieldInput]?
 }
 
 ///|
@@ -208,8 +188,17 @@ pub fn Create::new(
   spent_on? : String,
   activity_id? : Int32,
   comments? : String,
+  custom_fields? : Array[@redmine.CustomFieldInput],
 ) -> Create {
-  { hours, issue_id, project_id, spent_on, activity_id, comments, }
+  {
+    hours,
+    issue_id,
+    project_id,
+    spent_on,
+    activity_id,
+    comments,
+    custom_fields,
+  }
 }
 
 ///|
@@ -223,6 +212,7 @@ pub struct Update {
   spent_on : String?
   activity_id : Int32?
   comments : @redmine.Clearable[String]?
+  custom_fields : Array[@redmine.CustomFieldInput]?
 }
 
 ///|
@@ -249,8 +239,17 @@ pub fn Update::new(
   spent_on? : String,
   activity_id? : Int32,
   comments? : @redmine.Clearable[String],
+  custom_fields? : Array[@redmine.CustomFieldInput],
 ) -> Update {
-  { hours, issue_id, project_id, spent_on, activity_id, comments, }
+  {
+    hours,
+    issue_id,
+    project_id,
+    spent_on,
+    activity_id,
+    comments,
+    custom_fields,
+  }
 }
 
 ///|
@@ -369,6 +368,7 @@ fn Create::to_body(self : Create) -> Json {
     ("spent_on", self.spent_on.map(ToJson::to_json)),
     ("activity_id", self.activity_id.map(ToJson::to_json)),
     ("comments", self.comments.map(ToJson::to_json)),
+    ("custom_fields", self.custom_fields.map(ToJson::to_json)),
   ])
   Json::object({ "time_entry": time_entry })
 }
@@ -388,6 +388,7 @@ fn Update::to_body(self : Update) -> Json {
       "comments",
       @redmine.Clearable::to_member(self.comments, set=ToJson::to_json),
     ),
+    ("custom_fields", self.custom_fields.map(ToJson::to_json)),
   ])
   Json::object({ "time_entry": time_entry })
 }

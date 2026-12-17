@@ -131,26 +131,6 @@ fn shown_journal(shown : Called, id : Int32) -> Map[String, Json] raise {
 }
 
 ///|
-/// The id of the seeded custom field `name`, read from the administrator-only
-/// listing because the seed order decides it.
-async fn seeded_custom_field(
-  redmine : @redmine.Redmine,
-  name : String,
-) -> Int32 {
-  guard @redmine.send(redmine, Get, ["custom_fields.json"])
-    is { "custom_fields": Array(fields), .. } else {
-    fail("no custom_fields listing")
-  }
-  for field in fields {
-    if field is { "id": Number(id, ..), "name": String(found), .. } &&
-      found == name {
-      return id.to_int()
-    }
-  }
-  fail("custom field \{name} is not seeded; run `task redmine:seed`")
-}
-
-///|
 fn shown_custom_value(issue : Json, id : Int32) -> Json raise {
   guard issue is { "custom_fields": Array(fields), .. } else {
     fail("no custom_fields in \{issue.stringify()}")
@@ -172,8 +152,8 @@ async test "an issue is created with a required custom field and its multi-value
     is { "project": { "id": Number(project_id, ..), .. }, .. } else {
     fail("project demo-custom-fields is not seeded; run `task redmine:seed`")
   }
-  let severity = seeded_custom_field(redmine, "redmoon Severity")
-  let platforms = seeded_custom_field(redmine, "redmoon Platforms")
+  let severity = @livetest.seeded_custom_field(redmine, "redmoon Severity")
+  let platforms = @livetest.seeded_custom_field(redmine, "redmoon Platforms")
   let issue : Json = {
     "project_id": project_id,
     "tracker_id": 1,

@@ -34,6 +34,7 @@ test "create body omits unset fields and wraps them in time_entry" {
     spent_on: Some("2026-10-10"),
     activity_id: Some(8),
     comments: None,
+    custom_fields: None,
   }
   inspect(
     create.to_body().stringify(),
@@ -52,6 +53,7 @@ test "update body with only hours sends just that field" {
     spent_on: None,
     activity_id: None,
     comments: None,
+    custom_fields: None,
   }
   inspect(
     update.to_body().stringify(),
@@ -79,7 +81,7 @@ test "a time entry response decodes with an issue and null comments" {
 ///|
 test "a time entry's custom field values decode as one string or several" {
   let text =
-    #|{"time_entry":{"id":7,"project":{"id":1,"name":"Demo"},"user":{"id":1,"name":"Redmine Admin"},"activity":{"id":8,"name":"Design"},"hours":1.5,"spent_on":"2026-10-10","created_on":"2026-10-15T18:06:58Z","updated_on":"2026-10-15T18:06:58Z","custom_fields":[{"id":1,"name":"Billable","value":"1"},{"id":2,"name":"Tags","value":["a","b"]},{"id":3,"name":"Note","value":null}]}}
+    #|{"time_entry":{"id":7,"project":{"id":1,"name":"Demo"},"user":{"id":1,"name":"Redmine Admin"},"activity":{"id":8,"name":"Design"},"hours":1.5,"spent_on":"2026-10-10","created_on":"2026-10-15T18:06:58Z","updated_on":"2026-10-15T18:06:58Z","custom_fields":[{"id":1,"name":"Billable","value":"1"},{"id":2,"name":"Tags","multiple":true,"value":["a","b"]},{"id":3,"name":"Note","value":null}]}}
   let json = @wire.strip_nulls(@json.parse(text))
   let entry : Entry = @decode.decode_field(json, "time_entry") catch {
     _ => abort("decode failed")
@@ -87,9 +89,14 @@ test "a time entry's custom field values decode as one string or several" {
   assert_eq(
     entry.custom_fields,
     Some([
-      { id: 1, name: "Billable", value: Some(Single("1")), },
-      { id: 2, name: "Tags", value: Some(Multiple(["a", "b"])), },
-      { id: 3, name: "Note", value: None, },
+      { id: 1, name: "Billable", value: Some(Single("1")), multiple: None, },
+      {
+        id: 2,
+        name: "Tags",
+        value: Some(Multiple(["a", "b"])),
+        multiple: Some(true),
+      },
+      { id: 3, name: "Note", value: None, multiple: None, },
     ]),
   )
 }
@@ -131,6 +138,7 @@ test "create body carries every field under Redmine's key" {
     spent_on: Some("2026-10-10"),
     activity_id: Some(8),
     comments: Some("c"),
+    custom_fields: None,
   }
   assert_eq(
     create.to_body().stringify(),
@@ -147,9 +155,36 @@ test "update body carries every field under Redmine's key" {
     spent_on: Some("2026-10-10"),
     activity_id: Some(8),
     comments: Some(Set("c")),
+    custom_fields: None,
   }
   assert_eq(
     update.to_body().stringify(),
     "{\"time_entry\":{\"hours\":2,\"issue_id\":3,\"project_id\":1,\"spent_on\":\"2026-10-10\",\"activity_id\":8,\"comments\":\"c\"}}",
+  )
+}
+
+///|
+test "a create body carries custom fields as id and value pairs" {
+  assert_eq(
+    Create::new(hours=1.5, project_id=1, custom_fields=[
+      { id: 1, value: Single("T-1"), },
+      { id: 2, value: Multiple(["a", "b"]), },
+    ])
+    .to_body()
+    .stringify(),
+    "{\"time_entry\":{\"hours\":1.5,\"project_id\":1,\"custom_fields\":[{\"id\":1,\"value\":\"T-1\"},{\"id\":2,\"value\":[\"a\",\"b\"]}]}}",
+  )
+}
+
+///|
+test "an update body carries custom fields, an empty value included" {
+  assert_eq(
+    Update::new(custom_fields=[
+      { id: 1, value: Single(""), },
+      { id: 2, value: Multiple([]), },
+    ])
+    .to_body()
+    .stringify(),
+    "{\"time_entry\":{\"custom_fields\":[{\"id\":1,\"value\":\"\"},{\"id\":2,\"value\":[]}]}}",
   )
 }

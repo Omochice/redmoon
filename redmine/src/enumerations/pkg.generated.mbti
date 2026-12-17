@@ -23,6 +23,7 @@ pub(all) struct Enumeration {
   name : String
   is_default : Bool
   active : Bool
+  custom_fields : Array[@redmine.CustomField]?
 }
 pub fn Enumeration::equal(Self, Self) -> Bool
 pub fn Enumeration::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError

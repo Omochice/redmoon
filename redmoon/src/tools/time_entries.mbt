@@ -99,10 +99,15 @@ fn time_entries_input(mode : Mode) -> @schema.Schema[TimeEntryAction] {
       "Comment shown with the entry, at most 1024 characters.",
     ),
   )
+  let custom_fields_ids_hint = "`show` on any time entry"
   // Redmine derives the project from the issue, so a new entry is accepted with
   // either one or both but rejected with neither.
   let create_input = {
     let hours = @schema.required("hours", hours_schema)
+    let custom_fields = custom_fields_field(
+      custom_fields_ids_hint,
+      emptiable=false,
+    )
     @schema.record(
       [
         hours.as_member(),
@@ -111,6 +116,7 @@ fn time_entries_input(mode : Mode) -> @schema.Schema[TimeEntryAction] {
         spent_on.as_member(),
         activity_id.as_member(),
         comments.as_member(),
+        custom_fields.as_member(),
       ],
       v => {
         TimeEntryAction::Create(
@@ -121,6 +127,7 @@ fn time_entries_input(mode : Mode) -> @schema.Schema[TimeEntryAction] {
             spent_on?=v.get(spent_on),
             activity_id?=v.get(activity_id),
             comments?=v.get(comments),
+            custom_fields?=v.get(custom_fields),
           ),
         )
       },
@@ -141,6 +148,10 @@ fn time_entries_input(mode : Mode) -> @schema.Schema[TimeEntryAction] {
         comments_schema, "Comment shown with the entry, at most 1024 characters; `null` empties it.",
       ),
     )
+    let custom_fields = custom_fields_field(
+      custom_fields_ids_hint,
+      emptiable=true,
+    )
     @schema.record(
       [
         id.as_member(),
@@ -150,6 +161,7 @@ fn time_entries_input(mode : Mode) -> @schema.Schema[TimeEntryAction] {
         spent_on.as_member(),
         activity_id.as_member(),
         comments.as_member(),
+        custom_fields.as_member(),
       ],
       v => {
         TimeEntryAction::Update(
@@ -161,6 +173,7 @@ fn time_entries_input(mode : Mode) -> @schema.Schema[TimeEntryAction] {
             spent_on?=v.get(spent_on),
             activity_id?=v.get(activity_id),
             comments?=v.get(comments),
+            custom_fields?=v.get(custom_fields),
           ),
         )
       },

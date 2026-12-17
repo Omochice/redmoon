@@ -138,6 +138,7 @@ pub(all) struct Version {
   wiki_page_title : String?
   created_on : String
   updated_on : String
+  custom_fields : Array[@redmine.CustomField]?
 }
 
 ///|
@@ -162,6 +163,7 @@ pub struct Create {
   due_date : String?
   sharing : Sharing?
   wiki_page_title : String?
+  custom_fields : Array[@redmine.CustomFieldInput]?
 }
 
 ///|
@@ -191,8 +193,17 @@ pub fn Create::new(
   due_date? : String,
   sharing? : Sharing,
   wiki_page_title? : String,
+  custom_fields? : Array[@redmine.CustomFieldInput],
 ) -> Create {
-  { name, description, status, due_date, sharing, wiki_page_title, }
+  {
+    name,
+    description,
+    status,
+    due_date,
+    sharing,
+    wiki_page_title,
+    custom_fields,
+  }
 }
 
 ///|
@@ -206,6 +217,7 @@ pub struct Update {
   due_date : @redmine.Clearable[String]?
   sharing : Sharing?
   wiki_page_title : @redmine.Clearable[String]?
+  custom_fields : Array[@redmine.CustomFieldInput]?
 }
 
 ///|
@@ -232,8 +244,17 @@ pub fn Update::new(
   due_date? : @redmine.Clearable[String],
   sharing? : Sharing,
   wiki_page_title? : @redmine.Clearable[String],
+  custom_fields? : Array[@redmine.CustomFieldInput],
 ) -> Update {
-  { name, description, status, due_date, sharing, wiki_page_title, }
+  {
+    name,
+    description,
+    status,
+    due_date,
+    sharing,
+    wiki_page_title,
+    custom_fields,
+  }
 }
 
 ///|
@@ -371,6 +392,7 @@ fn Create::to_body(self : Create) -> Json {
     ("due_date", self.due_date.map(ToJson::to_json)),
     ("sharing", self.sharing.map(ToJson::to_json)),
     ("wiki_page_title", self.wiki_page_title.map(ToJson::to_json)),
+    ("custom_fields", self.custom_fields.map(ToJson::to_json)),
   ])
   Json::object({ "version": version })
 }
@@ -393,6 +415,7 @@ fn Update::to_body(self : Update) -> Json {
       "wiki_page_title",
       @redmine.Clearable::to_member(self.wiki_page_title, set=ToJson::to_json),
     ),
+    ("custom_fields", self.custom_fields.map(ToJson::to_json)),
   ])
   Json::object({ "version": version })
 }

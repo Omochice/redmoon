@@ -13,20 +13,6 @@
 pub using @attachments {type UploadToken}
 
 ///|
-/// A custom field value to write.
-#derive(Eq, Debug)
-pub(all) struct CustomFieldInput {
-  id : Int32
-  value : @redmine.CustomFieldValue
-}
-
-///|
-pub extend CustomFieldInput with Eq::{equal, not_equal}
-
-///|
-pub extend CustomFieldInput with @debug.Debug::{to_repr}
-
-///|
 /// Fields of an issue to create; dates are `YYYY-MM-DD`.
 pub struct Create {
   project_id : Int32
@@ -44,7 +30,7 @@ pub struct Create {
   estimated_hours : Double?
   start_date : String?
   due_date : String?
-  custom_fields : Array[CustomFieldInput]?
+  custom_fields : Array[@redmine.CustomFieldInput]?
   uploads : Array[@attachments.UploadToken]?
 }
 
@@ -82,7 +68,7 @@ pub fn Create::new(
   estimated_hours? : Double,
   start_date? : String,
   due_date? : String,
-  custom_fields? : Array[CustomFieldInput],
+  custom_fields? : Array[@redmine.CustomFieldInput],
   uploads? : Array[@attachments.UploadToken],
 ) -> Create {
   {
@@ -127,7 +113,7 @@ pub struct Update {
   fixed_version_id : @redmine.Clearable[Int32]?
   start_date : @redmine.Clearable[String]?
   due_date : @redmine.Clearable[String]?
-  custom_fields : Array[CustomFieldInput]?
+  custom_fields : Array[@redmine.CustomFieldInput]?
   uploads : Array[@attachments.UploadToken]?
 }
 
@@ -163,7 +149,7 @@ pub fn Update::new(
   fixed_version_id? : @redmine.Clearable[Int32],
   start_date? : @redmine.Clearable[String],
   due_date? : @redmine.Clearable[String],
-  custom_fields? : Array[CustomFieldInput],
+  custom_fields? : Array[@redmine.CustomFieldInput],
   uploads? : Array[@attachments.UploadToken],
 ) -> Update {
   {
@@ -186,16 +172,6 @@ pub fn Update::new(
     custom_fields,
     uploads,
   }
-}
-
-///|
-fn CustomFieldInput::to_json_object(self : CustomFieldInput) -> Json {
-  Json::object({ "id": ToJson::to_json(self.id), "value": self.value.to_json() })
-}
-
-///|
-fn custom_fields_member(fields : Array[CustomFieldInput]?) -> Json? {
-  fields.map(fields => Json::array(fields.map(CustomFieldInput::to_json_object)))
 }
 
 ///|
@@ -226,7 +202,7 @@ fn Create::to_body(self : Create) -> Json {
     ("estimated_hours", self.estimated_hours.map(ToJson::to_json)),
     ("start_date", self.start_date.map(ToJson::to_json)),
     ("due_date", self.due_date.map(ToJson::to_json)),
-    ("custom_fields", custom_fields_member(self.custom_fields)),
+    ("custom_fields", self.custom_fields.map(ToJson::to_json)),
     ("uploads", uploads_member(self.uploads)),
   ])
   Json::object({ "issue": issue })
@@ -274,7 +250,7 @@ fn Update::to_body(self : Update) -> Json {
       "due_date",
       @redmine.Clearable::to_member(self.due_date, set=ToJson::to_json),
     ),
-    ("custom_fields", custom_fields_member(self.custom_fields)),
+    ("custom_fields", self.custom_fields.map(ToJson::to_json)),
     ("uploads", uploads_member(self.uploads)),
   ])
   Json::object({ "issue": issue })

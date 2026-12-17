@@ -54,3 +54,47 @@ async test "a missing version raises Response 404" {
     _ => fail("expected an error")
   }
 }
+
+///|
+async test "a version custom field is set on create and emptied on update" {
+  let redmine = @livetest.redmine()
+  let codename = @livetest.seeded_custom_field(redmine, "redmoon Codename")
+  let created = redmine
+    |> @versions.create(
+      Identifier("demo"),
+      @versions.Create::new(name="redmoon version codename \{@async.now()}", custom_fields=[
+        { id: codename, value: Single("Apollo"), },
+      ]),
+    )
+  defer @livetest.cleanup(() => redmine |> @versions.delete(created.id))
+  assert_eq(
+    shown_custom_value(
+      (redmine |> @versions.show(created.id)).custom_fields,
+      codename,
+    ),
+    Some(Single("Apollo")),
+  )
+  redmine
+  |> @versions.update(
+    created.id,
+    @versions.Update::new(custom_fields=[{ id: codename, value: Single(""), }]),
+  )
+  assert_eq(
+    shown_custom_value(
+      (redmine |> @versions.show(created.id)).custom_fields,
+      codename,
+    ),
+    Some(Single("")),
+  )
+}
+
+///|
+fn shown_custom_value(
+  fields : Array[@redmine.CustomField]?,
+  id : Int32,
+) -> @redmine.CustomFieldValue? raise {
+  guard fields.unwrap_or([]).iter().find_first(f => f.id == id) is Some(field) else {
+    fail("custom field \{id} is missing")
+  }
+  field.value
+}

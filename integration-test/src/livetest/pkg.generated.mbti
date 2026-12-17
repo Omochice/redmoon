@@ -20,6 +20,8 @@ pub async fn ensure_time_tracking(@redmine.Redmine) -> Unit
 
 pub fn redmine() -> @redmine.Redmine raise
 
+pub async fn seeded_custom_field(@redmine.Redmine, String) -> Int32
+
 // Errors
 
 // Types and methods

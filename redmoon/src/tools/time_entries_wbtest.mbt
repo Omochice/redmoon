@@ -458,12 +458,108 @@ async test "readonly refuses a write as an unknown action" {
 }
 
 ///|
+async test "create sends single-value and multi-value custom fields to the port" {
+  let fake = FakeTimeEntries::new()
+  let called = call_tool(time_entries_tools(fake), "redmine_time_entries", {
+    "create": {
+      "hours": 1,
+      "project_id": 1,
+      "custom_fields": [
+        { "id": 3, "value": "T-1" },
+        { "id": 4, "value": ["a", "b"] },
+      ],
+    },
+  })
+  assert_eq(called.is_error, false, msg=called.text)
+  assert_eq(
+    fake.creates[0].custom_fields,
+    Some([
+      { id: 3, value: Single("T-1"), },
+      { id: 4, value: Multiple(["a", "b"]), },
+    ]),
+  )
+}
+
+///|
+async test "create rejects a null custom field value, since only update empties a field" {
+  let fake = FakeTimeEntries::new()
+  let called = call_tool(time_entries_tools(fake), "redmine_time_entries", {
+    "create": {
+      "hours": 1,
+      "project_id": 1,
+      "custom_fields": [{ "id": 3, "value": null }],
+    },
+  })
+  assert_eq(
+    called.text,
+    "{\"status\":0,\"errors\":[\"invalid arguments: create.custom_fields.0.value: no alternative matched: expected a string; expected an array\"]}",
+  )
+  assert_true(fake.creates.is_empty())
+}
+
+///|
+async test "update sends time entry custom fields as given, empty values included" {
+  let fake = FakeTimeEntries::new()
+  let called = call_tool(time_entries_tools(fake), "redmine_time_entries", {
+    "update": {
+      "id": 7,
+      "custom_fields": [
+        { "id": 3, "value": "T-1" },
+        { "id": 4, "value": ["a"] },
+        { "id": 5, "value": "" },
+        { "id": 6, "value": [] },
+      ],
+    },
+  })
+  assert_eq(called.text, "{\"ok\":true}")
+  assert_eq(
+    fake.updates[0].1.custom_fields,
+    Some([
+      { id: 3, value: Single("T-1"), },
+      { id: 4, value: Multiple(["a"]), },
+      { id: 5, value: Single(""), },
+      { id: 6, value: Multiple([]), },
+    ]),
+  )
+}
+
+///|
+async test "update empties a time entry custom field given null, sending the empty string Redmine reads as empty" {
+  let fake = FakeTimeEntries::new()
+  let called = call_tool(time_entries_tools(fake), "redmine_time_entries", {
+    "update": { "id": 7, "custom_fields": [{ "id": 3, "value": null }] },
+  })
+  assert_eq(called.text, "{\"ok\":true}")
+  assert_eq(
+    fake.updates[0].1.custom_fields,
+    Some([{ id: 3, value: Single(""), }]),
+  )
+}
+
+///|
+async test "time entry custom_fields advertises that a time entry's show lists the ids, that values are text, and that only update empties one, with null" {
+  let listing = list_tools(time_entries_tools(FakeTimeEntries::new()))
+  guard at(listing, ["tools"]) is [tool] else { fail("expected one tool") }
+  for action in ["create", "update"] {
+    guard at(tool, [
+        "inputSchema", "properties", action, "properties", "custom_fields", "description",
+      ])
+      is String(text) else {
+      fail("no description on \{action}")
+    }
+    assert_true(text.contains("`show` on any time entry"), msg=text)
+    assert_true(text.contains("`\"3\"`"), msg=text)
+    assert_eq(text.contains("`null` empties"), action == "update", msg=text)
+  }
+}
+
+///|
 async test "tools/list advertises the full time entry tool" {
   let advertised = list_tools([time_entries_tool(FakeTimeEntries::new(), Full)])
   inspect(
     advertised.stringify(),
     content=(
-      #|{"tools":[{"name":"redmine_time_entries","description":"Create, read, update, and delete Redmine time entries.\nPass exactly one key, the operation name, whose value is an object of that operation's arguments: `{\"<operation>\": {...}}`.","inputSchema":{"type":"object","properties":{"list":{"type":"object","properties":{"project_id":{"type":"integer","minimum":1,"description":"Project whose entries to list."},"user_id":{"type":"integer","minimum":1,"description":"User who logged the entries."},"spent_on":{"type":"string","format":"date","description":"Single day the time was spent on, as an ISO date (`YYYY-MM-DD`)."},"from":{"type":"string","format":"date","description":"First day of the period, as an ISO date (`YYYY-MM-DD`)."},"to":{"type":"string","format":"date","description":"Last day of the period, as an ISO date (`YYYY-MM-DD`)."},"limit":{"type":"integer","minimum":1}},"additionalProperties":false},"show":{"type":"object","properties":{"id":{"type":"integer","minimum":1}},"required":["id"],"additionalProperties":false},"create":{"type":"object","properties":{"hours":{"type":"number","minimum":0,"description":"Hours spent, as a decimal number such as `1.5`."},"issue_id":{"type":"integer","minimum":1,"description":"Issue the time was spent on; Redmine takes the project from it."},"project_id":{"type":"integer","minimum":1,"description":"Project the time was spent on, for time not tied to an issue."},"spent_on":{"type":"string","format":"date","description":"Day the time was spent, as an ISO date (`YYYY-MM-DD`); today by default."},"activity_id":{"type":"integer","minimum":1,"description":"Activity to log the time under, by the id `redmine_enumerations` lists with `list_time_entry_activities`."},"comments":{"type":"string","maxLength":1024,"description":"Comment shown with the entry, at most 1024 characters."}},"required":["hours"],"additionalProperties":false,"anyOf":[{"required":["issue_id"]},{"required":["project_id"]}]},"update":{"type":"object","properties":{"id":{"type":"integer","minimum":1},"hours":{"type":"number","minimum":0,"description":"Hours spent, as a decimal number such as `1.5`."},"issue_id":{"anyOf":[{"type":"integer","minimum":1},{"type":"null"}],"description":"Issue the time was spent on; Redmine takes the project from it. `null` detaches the entry from its issue and leaves it on its project."},"project_id":{"type":"integer","minimum":1,"description":"Project the time was spent on, for time not tied to an issue."},"spent_on":{"type":"string","format":"date","description":"Day the time was spent, as an ISO date (`YYYY-MM-DD`); today by default."},"activity_id":{"type":"integer","minimum":1,"description":"Activity to log the time under, by the id `redmine_enumerations` lists with `list_time_entry_activities`."},"comments":{"anyOf":[{"type":"string","maxLength":1024},{"type":"null"}],"description":"Comment shown with the entry, at most 1024 characters; `null` empties it."}},"required":["id"],"additionalProperties":false},"delete":{"type":"object","properties":{"id":{"type":"integer","minimum":1}},"required":["id"],"additionalProperties":false}},"minProperties":1,"maxProperties":1,"additionalProperties":false}}]}
+      #|{"tools":[{"name":"redmine_time_entries","description":"Create, read, update, and delete Redmine time entries.\nPass exactly one key, the operation name, whose value is an object of that operation's arguments: `{\"<operation>\": {...}}`.","inputSchema":{"type":"object","properties":{"list":{"type":"object","properties":{"project_id":{"type":"integer","minimum":1,"description":"Project whose entries to list."},"user_id":{"type":"integer","minimum":1,"description":"User who logged the entries."},"spent_on":{"type":"string","format":"date","description":"Single day the time was spent on, as an ISO date (`YYYY-MM-DD`)."},"from":{"type":"string","format":"date","description":"First day of the period, as an ISO date (`YYYY-MM-DD`)."},"to":{"type":"string","format":"date","description":"Last day of the period, as an ISO date (`YYYY-MM-DD`)."},"limit":{"type":"integer","minimum":1}},"additionalProperties":false},"show":{"type":"object","properties":{"id":{"type":"integer","minimum":1}},"required":["id"],"additionalProperties":false},"create":{"type":"object","properties":{"hours":{"type":"number","minimum":0,"description":"Hours spent, as a decimal number such as `1.5`."},"issue_id":{"type":"integer","minimum":1,"description":"Issue the time was spent on; Redmine takes the project from it."},"project_id":{"type":"integer","minimum":1,"description":"Project the time was spent on, for time not tied to an issue."},"spent_on":{"type":"string","format":"date","description":"Day the time was spent, as an ISO date (`YYYY-MM-DD`); today by default."},"activity_id":{"type":"integer","minimum":1,"description":"Activity to log the time under, by the id `redmine_enumerations` lists with `list_time_entry_activities`."},"comments":{"type":"string","maxLength":1024,"description":"Comment shown with the entry, at most 1024 characters."},"custom_fields":{"type":"array","items":{"type":"object","properties":{"id":{"type":"integer","minimum":1},"value":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}},"required":["id","value"],"additionalProperties":false},"description":"Custom field values, each naming its field by id; `show` on any time entry lists the fields and their ids under `custom_fields`. Every value is text, even for a number or checkbox field (`\"3\"`, `\"1\"` for checked), and a multi-value field takes an array of strings."}},"required":["hours"],"additionalProperties":false,"anyOf":[{"required":["issue_id"]},{"required":["project_id"]}]},"update":{"type":"object","properties":{"id":{"type":"integer","minimum":1},"hours":{"type":"number","minimum":0,"description":"Hours spent, as a decimal number such as `1.5`."},"issue_id":{"anyOf":[{"type":"integer","minimum":1},{"type":"null"}],"description":"Issue the time was spent on; Redmine takes the project from it. `null` detaches the entry from its issue and leaves it on its project."},"project_id":{"type":"integer","minimum":1,"description":"Project the time was spent on, for time not tied to an issue."},"spent_on":{"type":"string","format":"date","description":"Day the time was spent, as an ISO date (`YYYY-MM-DD`); today by default."},"activity_id":{"type":"integer","minimum":1,"description":"Activity to log the time under, by the id `redmine_enumerations` lists with `list_time_entry_activities`."},"comments":{"anyOf":[{"type":"string","maxLength":1024},{"type":"null"}],"description":"Comment shown with the entry, at most 1024 characters; `null` empties it."},"custom_fields":{"type":"array","items":{"type":"object","properties":{"id":{"type":"integer","minimum":1},"value":{"anyOf":[{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},{"type":"null"}]}},"required":["id","value"],"additionalProperties":false},"description":"Custom field values, each naming its field by id; `show` on any time entry lists the fields and their ids under `custom_fields`. Every value is text, even for a number or checkbox field (`\"3\"`, `\"1\"` for checked), and a multi-value field takes an array of strings. `null` empties a field, and a field left out keeps its value."}},"required":["id"],"additionalProperties":false},"delete":{"type":"object","properties":{"id":{"type":"integer","minimum":1}},"required":["id"],"additionalProperties":false}},"minProperties":1,"maxProperties":1,"additionalProperties":false}}]}
     ),
   )
 }

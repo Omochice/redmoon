@@ -6,6 +6,7 @@ pub(all) struct Enumeration {
   name : String
   is_default : Bool
   active : Bool
+  custom_fields : Array[@redmine.CustomField]?
 }
 
 ///|
