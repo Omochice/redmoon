@@ -39,13 +39,14 @@ pub fn[T : Eq] Clearable::not_equal(Self[T], Self[T]) -> Bool
 pub fn[T] Clearable::to_member(Self[T]?, clear? : @json.Json, set~ : (T) -> @json.Json) -> @json.Json?
 pub fn[T : @debug.Debug] Clearable::to_repr(Self[T]) -> @debug.Repr
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct CustomFieldInput {
   id : Int32
   value : CustomFieldValue
 }
 pub fn CustomFieldInput::equal(Self, Self) -> Bool
 pub fn CustomFieldInput::not_equal(Self, Self) -> Bool
+pub fn CustomFieldInput::to_json(Self) -> @json.Json
 pub fn CustomFieldInput::to_member(Array[Self]?) -> @json.Json?
 pub fn CustomFieldInput::to_repr(Self) -> @debug.Repr
 
