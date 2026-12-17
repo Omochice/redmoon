@@ -10,7 +10,7 @@ fn FakeEnumerations::new(failure? : @redmine.RedmineError) -> FakeEnumerations {
 
 ///|
 fn fake_enumeration(id : Int32, name : String) -> @enumerations.Enumeration {
-  { id, name, is_default: id == 9, active: true, }
+  { id, name, is_default: id == 9, active: true, custom_fields: None, }
 }
 
 ///|

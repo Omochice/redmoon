@@ -45,3 +45,15 @@ ticket_ref.update!(
   is_required: false,
   visible: true,
 )
+
+# Enumerations accept no writes through the API, so the value the live tests read is set here too.
+# The field stays optional because the priorities the other live tests pick carry no value for it.
+escalation = IssuePriorityCustomField.find_or_initialize_by(name: "redmoon Escalation")
+escalation.update!(
+  field_format: "string",
+  is_required: false,
+  visible: true,
+)
+urgent = IssuePriority.find_by!(name: "Urgent")
+urgent.custom_field_values = { escalation.id.to_s => "page on-call" }
+urgent.save!

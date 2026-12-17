@@ -16,3 +16,22 @@ async test "enumerations come from a real Redmine" {
   assert_eq(denied.is_error, true)
   assert_true(denied.text.contains("\"status\":0"))
 }
+
+///|
+async test "an issue priority's custom field value comes through the tool" {
+  let redmine = @livetest.redmine()
+  let escalation = seeded_custom_field(redmine, "redmoon Escalation")
+  let called = call_tool(
+    [@tools.enumerations_tool(redmine)],
+    "redmine_enumerations",
+    { "list_issue_priorities": {} },
+  )
+  assert_eq(called.is_error, false, msg=called.text)
+  guard @json.parse(called.text) is Array(priorities) else {
+    fail("no priorities in \{called.text}")
+  }
+  guard priorities.search_by(p => p is { "name": "Urgent", .. }) is Some(urgent) else {
+    fail("no Urgent priority in \{called.text}")
+  }
+  assert_eq(shown_custom_value(priorities[urgent], escalation), "page on-call")
+}

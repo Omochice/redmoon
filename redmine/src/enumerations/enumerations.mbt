@@ -1,4 +1,26 @@
 ///|
+/// A custom field as it appears on an enumeration.
+#derive(FromJson, ToJson, Eq, Debug)
+pub(all) struct CustomField {
+  id : Int32
+  name : String
+  value : @redmine.CustomFieldValue?
+  multiple : Bool?
+}
+
+///|
+pub extend CustomField with @json.FromJson::{from_json}
+
+///|
+pub extend CustomField with ToJson::{to_json}
+
+///|
+pub extend CustomField with Eq::{equal, not_equal}
+
+///|
+pub extend CustomField with @debug.Debug::{to_repr}
+
+///|
 /// A Redmine enumeration value: an issue priority, time entry activity, or document category.
 #derive(FromJson, ToJson, Eq, Debug)
 pub(all) struct Enumeration {
@@ -6,6 +28,7 @@ pub(all) struct Enumeration {
   name : String
   is_default : Bool
   active : Bool
+  custom_fields : Array[CustomField]?
 }
 
 ///|
