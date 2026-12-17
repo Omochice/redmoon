@@ -53,6 +53,7 @@ pub(all) struct CustomField {
   id : Int32
   name : String
   value : @redmine.CustomFieldValue?
+  multiple : Bool?
 }
 
 ///|
@@ -175,6 +176,7 @@ pub struct Create {
   spent_on : String?
   activity_id : Int32?
   comments : String?
+  custom_fields : Array[@redmine.CustomFieldInput]?
 }
 
 ///|
@@ -208,8 +210,17 @@ pub fn Create::new(
   spent_on? : String,
   activity_id? : Int32,
   comments? : String,
+  custom_fields? : Array[@redmine.CustomFieldInput],
 ) -> Create {
-  { hours, issue_id, project_id, spent_on, activity_id, comments, }
+  {
+    hours,
+    issue_id,
+    project_id,
+    spent_on,
+    activity_id,
+    comments,
+    custom_fields,
+  }
 }
 
 ///|
@@ -223,6 +234,7 @@ pub struct Update {
   spent_on : String?
   activity_id : Int32?
   comments : @redmine.Clearable[String]?
+  custom_fields : Array[@redmine.CustomFieldInput]?
 }
 
 ///|
@@ -249,8 +261,17 @@ pub fn Update::new(
   spent_on? : String,
   activity_id? : Int32,
   comments? : @redmine.Clearable[String],
+  custom_fields? : Array[@redmine.CustomFieldInput],
 ) -> Update {
-  { hours, issue_id, project_id, spent_on, activity_id, comments, }
+  {
+    hours,
+    issue_id,
+    project_id,
+    spent_on,
+    activity_id,
+    comments,
+    custom_fields,
+  }
 }
 
 ///|
@@ -369,6 +390,7 @@ fn Create::to_body(self : Create) -> Json {
     ("spent_on", self.spent_on.map(ToJson::to_json)),
     ("activity_id", self.activity_id.map(ToJson::to_json)),
     ("comments", self.comments.map(ToJson::to_json)),
+    ("custom_fields", @redmine.CustomFieldInput::to_member(self.custom_fields)),
   ])
   Json::object({ "time_entry": time_entry })
 }
@@ -388,6 +410,7 @@ fn Update::to_body(self : Update) -> Json {
       "comments",
       @redmine.Clearable::to_member(self.comments, set=ToJson::to_json),
     ),
+    ("custom_fields", @redmine.CustomFieldInput::to_member(self.custom_fields)),
   ])
   Json::object({ "time_entry": time_entry })
 }

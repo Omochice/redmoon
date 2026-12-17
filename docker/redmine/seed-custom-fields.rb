@@ -36,3 +36,12 @@ codename.update!(
   is_required: false,
   visible: true,
 )
+
+# A time entry custom field likewise applies to every time entry,
+# so it stays optional lest it reject the entries the other live tests log in demo.
+ticket_ref = TimeEntryCustomField.find_or_initialize_by(name: "redmoon Ticket ref")
+ticket_ref.update!(
+  field_format: "string",
+  is_required: false,
+  visible: true,
+)

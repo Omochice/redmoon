@@ -8,6 +8,9 @@ priv enum TimeEntryAction {
 }
 
 ///|
+let time_entry_custom_fields_text : String = "Custom field values, each naming its field by id; `show` on any time entry lists the fields and their ids under `custom_fields`. Every value is text, even for a number or checkbox field (`\"3\"`, `\"1\"` for checked), and a multi-value field takes an array of strings."
+
+///|
 /// Readonly drops the write actions so a write is inexpressible in the schema
 /// rather than rejected after parsing.
 fn time_entries_input(mode : Mode) -> @schema.Schema[TimeEntryAction] {
@@ -99,6 +102,12 @@ fn time_entries_input(mode : Mode) -> @schema.Schema[TimeEntryAction] {
       "Comment shown with the entry, at most 1024 characters.",
     ),
   )
+  let custom_fields = @schema.optional(
+    "custom_fields",
+    custom_field_inputs(custom_field_value).describe(
+      time_entry_custom_fields_text,
+    ),
+  )
   // Redmine derives the project from the issue, so a new entry is accepted with
   // either one or both but rejected with neither.
   let create_input = {
@@ -111,6 +120,7 @@ fn time_entries_input(mode : Mode) -> @schema.Schema[TimeEntryAction] {
         spent_on.as_member(),
         activity_id.as_member(),
         comments.as_member(),
+        custom_fields.as_member(),
       ],
       v => {
         TimeEntryAction::Create(
@@ -121,6 +131,7 @@ fn time_entries_input(mode : Mode) -> @schema.Schema[TimeEntryAction] {
             spent_on?=v.get(spent_on),
             activity_id?=v.get(activity_id),
             comments?=v.get(comments),
+            custom_fields?=v.get(custom_fields),
           ),
         )
       },
@@ -141,6 +152,13 @@ fn time_entries_input(mode : Mode) -> @schema.Schema[TimeEntryAction] {
         comments_schema, "Comment shown with the entry, at most 1024 characters; `null` empties it.",
       ),
     )
+    let custom_fields = @schema.optional(
+      "custom_fields",
+      custom_field_inputs(emptiable_custom_field_value).describe(
+        time_entry_custom_fields_text +
+        " `null` empties a field, and a field left out keeps its value.",
+      ),
+    )
     @schema.record(
       [
         id.as_member(),
@@ -150,6 +168,7 @@ fn time_entries_input(mode : Mode) -> @schema.Schema[TimeEntryAction] {
         spent_on.as_member(),
         activity_id.as_member(),
         comments.as_member(),
+        custom_fields.as_member(),
       ],
       v => {
         TimeEntryAction::Update(
@@ -161,6 +180,7 @@ fn time_entries_input(mode : Mode) -> @schema.Schema[TimeEntryAction] {
             spent_on?=v.get(spent_on),
             activity_id?=v.get(activity_id),
             comments?=v.get(comments),
+            custom_fields?=v.get(custom_fields),
           ),
         )
       },

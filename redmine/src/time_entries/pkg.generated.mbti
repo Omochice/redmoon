@@ -29,9 +29,10 @@ pub struct Create {
   spent_on : String?
   activity_id : Int32?
   comments : String?
+  custom_fields : Array[@redmine.CustomFieldInput]?
 }
 pub fn Create::equal(Self, Self) -> Bool
-pub fn Create::new(hours~ : Double, issue_id? : Int32, project_id? : Int32, spent_on? : String, activity_id? : Int32, comments? : String) -> Self
+pub fn Create::new(hours~ : Double, issue_id? : Int32, project_id? : Int32, spent_on? : String, activity_id? : Int32, comments? : String, custom_fields? : Array[@redmine.CustomFieldInput]) -> Self
 pub fn Create::not_equal(Self, Self) -> Bool
 pub fn Create::to_json(Self) -> @json.Json
 pub fn Create::to_repr(Self) -> @debug.Repr
@@ -41,6 +42,7 @@ pub(all) struct CustomField {
   id : Int32
   name : String
   value : @redmine.CustomFieldValue?
+  multiple : Bool?
 }
 pub fn CustomField::equal(Self, Self) -> Bool
 pub fn CustomField::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
@@ -99,9 +101,10 @@ pub struct Update {
   spent_on : String?
   activity_id : Int32?
   comments : @redmine.Clearable[String]?
+  custom_fields : Array[@redmine.CustomFieldInput]?
 }
 pub fn Update::equal(Self, Self) -> Bool
-pub fn Update::new(hours? : Double, issue_id? : @redmine.Clearable[Int32], project_id? : Int32, spent_on? : String, activity_id? : Int32, comments? : @redmine.Clearable[String]) -> Self
+pub fn Update::new(hours? : Double, issue_id? : @redmine.Clearable[Int32], project_id? : Int32, spent_on? : String, activity_id? : Int32, comments? : @redmine.Clearable[String], custom_fields? : Array[@redmine.CustomFieldInput]) -> Self
 pub fn Update::not_equal(Self, Self) -> Bool
 pub fn Update::to_repr(Self) -> @debug.Repr
 
