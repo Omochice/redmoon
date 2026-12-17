@@ -88,3 +88,10 @@ fn custom_field_inputs(
     }),
   )
 }
+
+///|
+/// Maps `null` to the empty string rather than to `Clear`,
+/// because Redmine empties a custom field of either kind when sent `""`.
+let emptiable_custom_field_value : @schema.Schema[@redmine.CustomFieldValue] = @schema.nullable(
+  custom_field_value,
+).map(value => value.unwrap_or(@redmine.CustomFieldValue::Single("")))

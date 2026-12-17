@@ -291,11 +291,7 @@ let update_input : @schema.Schema[IssueAction] = {
   let private_notes = @schema.optional("private_notes", @schema.boolean())
   let custom_fields = @schema.optional(
     "custom_fields",
-    custom_field_inputs(
-      @schema.nullable(custom_field_value).map(value => {
-        value.unwrap_or(@redmine.CustomFieldValue::Single(""))
-      }),
-    ).describe(
+    custom_field_inputs(emptiable_custom_field_value).describe(
       custom_fields_text +
       " `null` empties a field, and a field left out keeps its value.",
     ),
