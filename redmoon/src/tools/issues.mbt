@@ -41,33 +41,10 @@ fn written_date_text(field : String, event : String, clearing : Bool) -> String 
 }
 
 ///|
-let custom_field_value : @schema.Schema[@redmine.CustomFieldValue] = @schema.union([
-    @schema.string().map(value => @redmine.CustomFieldValue::Single(value)),
-    @schema.array(@schema.string()).map(values => {
-      @redmine.CustomFieldValue::Multiple(values)
-    }),
-  ],
-)
-
-///|
 let custom_fields_text : String = "Custom field values, each naming its field by id; `show` on an issue of the same project and tracker lists the fields and their ids under `custom_fields`. Every value is text, even for a number or checkbox field (`\"3\"`, `\"1\"` for checked), and a multi-value field takes an array of strings."
 
 ///|
 let assignee_text : String = "User or group to assign the issue to, by the `user.id` or `group.id` that `redmine_memberships` lists for the project"
-
-///|
-fn custom_field_inputs(
-  value : @schema.Schema[@redmine.CustomFieldValue],
-) -> @schema.Schema[Array[@issues.CustomFieldInput]] {
-  let id = @schema.required("id", record_id())
-  let value = @schema.required("value", value)
-  @schema.array(
-    @schema.record([id.as_member(), value.as_member()], v => @issues.CustomFieldInput::{
-      id: v.get(id),
-      value: v.get(value),
-    }),
-  )
-}
 
 ///|
 let issue_id : @schema.Field[Int32] = @schema.required("id", record_id())

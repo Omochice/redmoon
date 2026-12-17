@@ -13,18 +13,15 @@
 pub using @attachments {type UploadToken}
 
 ///|
-/// A custom field value to write.
-#derive(Eq, Debug)
-pub(all) struct CustomFieldInput {
-  id : Int32
-  value : @redmine.CustomFieldValue
-}
-
-///|
-pub extend CustomFieldInput with Eq::{equal, not_equal}
-
-///|
-pub extend CustomFieldInput with @debug.Debug::{to_repr}
+/// Kept under `@issues` because SDK users name it from here since 1.0.0.
+///
+/// ```mbt check
+/// test {
+///   let field = @issues.CustomFieldInput::{ id: 3, value: Single("high"), }
+///   assert_eq(field, @redmine.CustomFieldInput::{ id: 3, value: Single("high"), })
+/// }
+/// ```
+pub using @redmine {type CustomFieldInput}
 
 ///|
 /// Fields of an issue to create; dates are `YYYY-MM-DD`.
@@ -189,16 +186,6 @@ pub fn Update::new(
 }
 
 ///|
-fn CustomFieldInput::to_json_object(self : CustomFieldInput) -> Json {
-  Json::object({ "id": ToJson::to_json(self.id), "value": self.value.to_json() })
-}
-
-///|
-fn custom_fields_member(fields : Array[CustomFieldInput]?) -> Json? {
-  fields.map(fields => Json::array(fields.map(CustomFieldInput::to_json_object)))
-}
-
-///|
 fn uploads_member(uploads : Array[@attachments.UploadToken]?) -> Json? {
   uploads.map(uploads => Json::array(uploads.map(ToJson::to_json)))
 }
@@ -226,7 +213,7 @@ fn Create::to_body(self : Create) -> Json {
     ("estimated_hours", self.estimated_hours.map(ToJson::to_json)),
     ("start_date", self.start_date.map(ToJson::to_json)),
     ("due_date", self.due_date.map(ToJson::to_json)),
-    ("custom_fields", custom_fields_member(self.custom_fields)),
+    ("custom_fields", @redmine.CustomFieldInput::to_member(self.custom_fields)),
     ("uploads", uploads_member(self.uploads)),
   ])
   Json::object({ "issue": issue })
@@ -274,7 +261,7 @@ fn Update::to_body(self : Update) -> Json {
       "due_date",
       @redmine.Clearable::to_member(self.due_date, set=ToJson::to_json),
     ),
-    ("custom_fields", custom_fields_member(self.custom_fields)),
+    ("custom_fields", @redmine.CustomFieldInput::to_member(self.custom_fields)),
     ("uploads", uploads_member(self.uploads)),
   ])
   Json::object({ "issue": issue })

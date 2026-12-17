@@ -65,3 +65,26 @@ fn[T] wire_choice(
 ) -> @schema.Schema[T] {
   @schema.choice(variants.map(variant => (to_wire(variant), variant)))
 }
+
+///|
+let custom_field_value : @schema.Schema[@redmine.CustomFieldValue] = @schema.union([
+    @schema.string().map(value => @redmine.CustomFieldValue::Single(value)),
+    @schema.array(@schema.string()).map(values => {
+      @redmine.CustomFieldValue::Multiple(values)
+    }),
+  ],
+)
+
+///|
+fn custom_field_inputs(
+  value : @schema.Schema[@redmine.CustomFieldValue],
+) -> @schema.Schema[Array[@redmine.CustomFieldInput]] {
+  let id = @schema.required("id", record_id())
+  let value = @schema.required("value", value)
+  @schema.array(
+    @schema.record([id.as_member(), value.as_member()], v => @redmine.CustomFieldInput::{
+      id: v.get(id),
+      value: v.get(value),
+    }),
+  )
+}

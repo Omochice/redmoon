@@ -40,6 +40,16 @@ pub fn[T] Clearable::to_member(Self[T]?, clear? : @json.Json, set~ : (T) -> @jso
 pub fn[T : @debug.Debug] Clearable::to_repr(Self[T]) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
+pub(all) struct CustomFieldInput {
+  id : Int32
+  value : CustomFieldValue
+}
+pub fn CustomFieldInput::equal(Self, Self) -> Bool
+pub fn CustomFieldInput::not_equal(Self, Self) -> Bool
+pub fn CustomFieldInput::to_member(Array[Self]?) -> @json.Json?
+pub fn CustomFieldInput::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
 pub(all) enum CustomFieldValue {
   Single(String)
   Multiple(Array[String])
