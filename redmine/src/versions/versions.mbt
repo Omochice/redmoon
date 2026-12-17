@@ -414,7 +414,7 @@ fn Create::to_body(self : Create) -> Json {
     ("due_date", self.due_date.map(ToJson::to_json)),
     ("sharing", self.sharing.map(ToJson::to_json)),
     ("wiki_page_title", self.wiki_page_title.map(ToJson::to_json)),
-    ("custom_fields", @redmine.CustomFieldInput::to_member(self.custom_fields)),
+    ("custom_fields", self.custom_fields.map(ToJson::to_json)),
   ])
   Json::object({ "version": version })
 }
@@ -437,7 +437,7 @@ fn Update::to_body(self : Update) -> Json {
       "wiki_page_title",
       @redmine.Clearable::to_member(self.wiki_page_title, set=ToJson::to_json),
     ),
-    ("custom_fields", @redmine.CustomFieldInput::to_member(self.custom_fields)),
+    ("custom_fields", self.custom_fields.map(ToJson::to_json)),
   ])
   Json::object({ "version": version })
 }

@@ -213,7 +213,7 @@ fn Create::to_body(self : Create) -> Json {
     ("estimated_hours", self.estimated_hours.map(ToJson::to_json)),
     ("start_date", self.start_date.map(ToJson::to_json)),
     ("due_date", self.due_date.map(ToJson::to_json)),
-    ("custom_fields", @redmine.CustomFieldInput::to_member(self.custom_fields)),
+    ("custom_fields", self.custom_fields.map(ToJson::to_json)),
     ("uploads", uploads_member(self.uploads)),
   ])
   Json::object({ "issue": issue })
@@ -261,7 +261,7 @@ fn Update::to_body(self : Update) -> Json {
       "due_date",
       @redmine.Clearable::to_member(self.due_date, set=ToJson::to_json),
     ),
-    ("custom_fields", @redmine.CustomFieldInput::to_member(self.custom_fields)),
+    ("custom_fields", self.custom_fields.map(ToJson::to_json)),
     ("uploads", uploads_member(self.uploads)),
   ])
   Json::object({ "issue": issue })

@@ -390,7 +390,7 @@ fn Create::to_body(self : Create) -> Json {
     ("spent_on", self.spent_on.map(ToJson::to_json)),
     ("activity_id", self.activity_id.map(ToJson::to_json)),
     ("comments", self.comments.map(ToJson::to_json)),
-    ("custom_fields", @redmine.CustomFieldInput::to_member(self.custom_fields)),
+    ("custom_fields", self.custom_fields.map(ToJson::to_json)),
   ])
   Json::object({ "time_entry": time_entry })
 }
@@ -410,7 +410,7 @@ fn Update::to_body(self : Update) -> Json {
       "comments",
       @redmine.Clearable::to_member(self.comments, set=ToJson::to_json),
     ),
-    ("custom_fields", @redmine.CustomFieldInput::to_member(self.custom_fields)),
+    ("custom_fields", self.custom_fields.map(ToJson::to_json)),
   ])
   Json::object({ "time_entry": time_entry })
 }

@@ -47,7 +47,6 @@ pub(all) struct CustomFieldInput {
 pub fn CustomFieldInput::equal(Self, Self) -> Bool
 pub fn CustomFieldInput::not_equal(Self, Self) -> Bool
 pub fn CustomFieldInput::to_json(Self) -> @json.Json
-pub fn CustomFieldInput::to_member(Array[Self]?) -> @json.Json?
 pub fn CustomFieldInput::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
