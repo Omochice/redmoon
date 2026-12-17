@@ -56,6 +56,23 @@ async test "a missing version raises Response 404" {
 }
 
 ///|
+async test "a version's due date is cleared on update" {
+  let redmine = @livetest.redmine()
+  let created = redmine
+    |> @versions.create(
+      Identifier("demo"),
+      @versions.Create::new(
+        name="redmoon version due \{@async.now()}",
+        due_date="2030-01-31",
+      ),
+    )
+  defer @livetest.cleanup(() => redmine |> @versions.delete(created.id))
+  assert_eq(created.due_date, Some("2030-01-31"))
+  redmine |> @versions.update(created.id, @versions.Update::new(due_date=Clear))
+  assert_eq((redmine |> @versions.show(created.id)).due_date, None)
+}
+
+///|
 async test "a version custom field is set on create and emptied on update" {
   let redmine = @livetest.redmine()
   let codename = @livetest.seeded_custom_field(redmine, "redmoon Codename")
