@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/Omochice/redmoon/compare/v1.1.0...v1.2.0) (2026-12-17)
+
+
+### Features
+
+* add custom fields to versions, time entries and enumerations ([#132](https://github.com/Omochice/redmoon/issues/132)) ([cc7dd44](https://github.com/Omochice/redmoon/commit/cc7dd440e3838ad948efeffc7062a09a00b92e39))
+
 ## [1.1.0](https://github.com/Omochice/redmoon/compare/v1.0.0...v1.1.0) (2026-12-06)
 
 
