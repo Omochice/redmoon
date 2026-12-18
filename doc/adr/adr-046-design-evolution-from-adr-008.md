@@ -31,7 +31,7 @@ It supports macOS, Linux, and Windows.
 
 #### Rationale
 
-The `tty` package turned off echo and nothing else, so the screen gave no sign that a pasted key had arrived, a prompt sent to stderr vanished under `2>log`, and an interrupt left the terminal without echo.
+The `tty` package turned off echo and nothing else, so the screen gave no sign that a pasted key had arrived, a prompt sent to stderr vanished under `2>log`, and an interrupt ended the process before echo was restored.
 A prompt that handles all three is not specific to Redmine, so it belongs in a package of its own, where another command-line tool can use it.
 Showing `*` tells the user that the paste went in, at the cost of showing the key's length.
 The package can also hide the input entirely, so that choice can be reversed without touching the reader.
