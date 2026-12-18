@@ -117,11 +117,11 @@
     "mooncake-index": {
       "flake": false,
       "locked": {
-        "lastModified": 1797524775,
-        "narHash": "sha256-jLHqUQZ27AC9exslv3qprWg+HwWO4fUNaFpU94WSvpA=",
+        "lastModified": 1797615353,
+        "narHash": "sha256-tw9WD9hWi3EFQehHwN+pufle+N/UQvi1wnripvkjV4Y=",
         "ref": "refs/heads/main",
-        "rev": "6285ca278e4811d1519f2c630f5818fead102ae8",
-        "revCount": 32534,
+        "rev": "f3f43d98f2e3fd8a1d20d558007e03f454cb9c0c",
+        "revCount": 32741,
         "type": "git",
         "url": "https://mooncakes.io/git/index"
       },
