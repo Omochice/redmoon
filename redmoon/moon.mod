@@ -8,6 +8,7 @@ version = "1.2.0"
 license = "Zlib"
 
 import {
+  "Omochice/getpass@0.1.1",
   "Omochice/keyring@0.6.0",
   "Omochice/mcp@0.6.0",
   "Omochice/schema@0.6.0",

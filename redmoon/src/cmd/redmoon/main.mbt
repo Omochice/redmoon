@@ -9,7 +9,16 @@ async fn run() -> Unit {
       @cli.run_serve(endpoint, read_only, plugins, store)
     Login(endpoint~) => {
       let account = @cli.run_login(endpoint, store, async fn() {
-        @tty.read_secret("Redmine API key: ")
+        @getpass.read_secret("Redmine API key: ") catch {
+          // getpass delivers Ctrl-C as a cancellation instead of SIGINT,
+          // so exit with the status a shell gives an interrupted command
+          // rather than report the cancellation as an error.
+          Cancelled => {
+            exit(130)
+            panic()
+          }
+          error => raise error
+        }
       })
       eprintln("Stored API key for \{account}.")
     }

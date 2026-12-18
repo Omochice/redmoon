@@ -1,6 +1,6 @@
 import {
+  "Omochice/getpass",
   "omochice/redmoon/cli",
-  "omochice/redmoon/tty",
 }
 
 supported_targets = "+native"
