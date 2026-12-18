@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (refined by [ADR-035](./adr-035-design-evolution-from-adr-008.md))
+Accepted (refined by [ADR-035](./adr-035-design-evolution-from-adr-008.md) and by [ADR-046](./adr-046-design-evolution-from-adr-008.md))
 
 ## Context
 
