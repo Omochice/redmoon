@@ -10,7 +10,7 @@ async fn run() -> Unit {
     Login(endpoint~) => {
       let account = @cli.run_login(endpoint, store, async fn() {
         @getpass.read_secret("Redmine API key: ") catch {
-          // Ctrl-C no longer raises SIGINT while the prompt is open,
+          // getpass delivers Ctrl-C as a cancellation instead of SIGINT,
           // so exit with the status a shell gives an interrupted command
           // rather than report the cancellation as an error.
           Cancelled => {
