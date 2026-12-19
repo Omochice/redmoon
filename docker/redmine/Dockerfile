@@ -1,4 +1,4 @@
-FROM redmine:7.0.4@sha256:73ea085954a52f69f202b246b83919826e033a7746dd38db501b6a9753dfec2c
+FROM redmine:7.0.4@sha256:31768bce1ae9a71eea31c47d5a8bfd0832d6d69ec8560c7b50e38eb8d05a4fde
 
 # Pinned to a master commit rather than the v1.2.2 tag because the Redmine 7 icon fix landed after v1.2.2 and no tag carries it yet.
 # The list_templates API that redmoon uses answers the same on both.
