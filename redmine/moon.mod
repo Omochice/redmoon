@@ -2,7 +2,7 @@ name = "omochice/redmine"
 
 // x-release-please-start-version
 
-version = "1.2.0"
+version = "1.3.0"
 // x-release-please-end
 
 license = "Zlib"
