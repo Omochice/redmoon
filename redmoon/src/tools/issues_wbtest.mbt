@@ -712,6 +712,7 @@ async test "update sends the changes under the issue id" {
   let called = call_issues(fake, {
     "update": {
       "id": 9,
+      "project_id": 4,
       "subject": "renamed",
       "description": "text",
       "status_id": 5,
@@ -728,6 +729,7 @@ async test "update sends the changes under the issue id" {
   assert_eq(called.text, "{\"ok\":true}")
   let (id, update) = fake.updated.unwrap()
   assert_eq(id, 9)
+  assert_eq(update.project_id, Some(4))
   assert_eq(update.subject, Some("renamed"))
   assert_eq(update.description, Some("text"))
   assert_eq(update.status_id, Some(5))
