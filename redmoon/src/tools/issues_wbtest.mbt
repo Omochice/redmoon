@@ -1028,6 +1028,17 @@ async test "custom_fields advertises where the ids are listed, that values are t
 }
 
 ///|
+async test "the update project_id advertises that a refused project is ignored, how to confirm the move, and what the move changes" {
+  let update = advertised_action("update")
+  guard at(update, ["properties", "project_id", "description"]) is String(text) else {
+    fail("no description")
+  }
+  for word in ["ignores", "`show`", "subtasks", "relations"] {
+    assert_true(text.contains(word), msg=word)
+  }
+}
+
+///|
 async test "status_id advertises that a forbidden transition is ignored and where the allowed ones are listed" {
   let update = advertised_action("update")
   guard at(update, ["properties", "status_id", "description"]) is String(text) else {
