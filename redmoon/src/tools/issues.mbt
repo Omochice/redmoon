@@ -230,7 +230,12 @@ let create_input : @schema.Schema[IssueAction] = {
 
 ///|
 let update_input : @schema.Schema[IssueAction] = {
-  let project_id = @schema.optional("project_id", record_id())
+  let project_id = @schema.optional(
+    "project_id",
+    record_id().describe(
+      "Project to move the issue to. Redmine ignores, without an error, a project that does not exist, has no trackers, or does not let you add issues; `show` tells whether the issue moved. Its subtasks in the same project move along, and a tracker, category, version, parent, or relations that the new project does not allow are changed or dropped.",
+    ),
+  )
   let subject = @schema.optional("subject", @schema.not_blank(max_length=255))
   let description = @schema.optional("description", @schema.string())
   let description_path = text_path("description")
