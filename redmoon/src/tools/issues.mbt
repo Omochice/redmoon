@@ -230,6 +230,7 @@ let create_input : @schema.Schema[IssueAction] = {
 
 ///|
 let update_input : @schema.Schema[IssueAction] = {
+  let project_id = @schema.optional("project_id", record_id())
   let subject = @schema.optional("subject", @schema.not_blank(max_length=255))
   let description = @schema.optional("description", @schema.string())
   let description_path = text_path("description")
@@ -296,6 +297,7 @@ let update_input : @schema.Schema[IssueAction] = {
   @schema.record(
     [
       issue_id.as_member(),
+      project_id.as_member(),
       subject.as_member(),
       description.as_member(),
       description_path.as_member(),
@@ -320,6 +322,7 @@ let update_input : @schema.Schema[IssueAction] = {
       IssueAction::Update(
         v.get(issue_id),
         @issues.Update::new(
+          project_id?=v.get(project_id),
           subject?=v.get(subject),
           description?=v.get(description),
           notes?=v.get(notes),
