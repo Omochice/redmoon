@@ -181,6 +181,7 @@ test "an empty update sends an empty issue" {
 ///|
 test "update body sends plain fields as given" {
   let body = Update::new(
+    project_id=8,
     subject="s",
     description="d",
     notes="n",
@@ -196,7 +197,7 @@ test "update body sends plain fields as given" {
   ).to_body()
   assert_eq(
     body.stringify(),
-    "{\"issue\":{\"subject\":\"s\",\"description\":\"d\",\"notes\":\"n\",\"private_notes\":true,\"done_ratio\":50,\"is_private\":false,\"estimated_hours\":2,\"status_id\":2,\"priority_id\":3,\"tracker_id\":1,\"custom_fields\":[{\"id\":1,\"value\":\"a\"}],\"uploads\":[{\"token\":\"tok\",\"description\":\"d\"}]}}",
+    "{\"issue\":{\"project_id\":8,\"subject\":\"s\",\"description\":\"d\",\"notes\":\"n\",\"private_notes\":true,\"done_ratio\":50,\"is_private\":false,\"estimated_hours\":2,\"status_id\":2,\"priority_id\":3,\"tracker_id\":1,\"custom_fields\":[{\"id\":1,\"value\":\"a\"}],\"uploads\":[{\"token\":\"tok\",\"description\":\"d\"}]}}",
   )
 }
 

@@ -198,6 +198,31 @@ async test "an issue is created with a required custom field and its multi-value
 }
 
 ///|
+async test "an issue updated with another project's id is shown under that project" {
+  let redmine = @livetest.redmine()
+  let tools = [@tools.issues_tool(redmine, @tools.LocalFile::new(), Full)]
+  guard @redmine.send(redmine, Get, ["projects", "demo-child.json"])
+    is { "project": { "id": Number(child_id, ..), .. }, .. } else {
+    fail("project demo-child is not seeded; run `task redmine:seed`")
+  }
+  let id = @livetest.create_probe_issue(
+    redmine,
+    "redmoon-move-issue-\{@env.now()}",
+  )
+  defer @livetest.delete_probe_issue(redmine, id)
+  let moved = call_tool(tools, "redmine_issues", {
+    "update": { "id": id, "project_id": child_id },
+  })
+  assert_eq(moved.text, "{\"ok\":true}")
+  let shown = call_tool(tools, "redmine_issues", { "show": { "id": id } })
+  guard @json.parse(shown.text)
+    is { "project": { "id": Number(project_id, ..), .. }, .. } else {
+    fail("no project in \{shown.text}")
+  }
+  assert_eq(project_id, child_id)
+}
+
+///|
 async test "issues are listed by a saved query through the tool" {
   let redmine = @livetest.redmine()
   let tools = [@tools.issues_tool(redmine, @tools.LocalFile::new(), Readonly)]

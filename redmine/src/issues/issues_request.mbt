@@ -95,8 +95,9 @@ pub fn Create::new(
 ///|
 /// Changes to apply to an issue; an unset field is left as it is.
 /// `Clear` empties the fields that can be emptied, dates are `YYYY-MM-DD`.
-/// Redmine ignores, without an error, a status the workflow does not allow.
+/// Redmine ignores, without an error, a status the workflow does not allow and a project the user may not add issues to.
 pub struct Update {
+  project_id : Int32?
   subject : String?
   description : String?
   notes : String?
@@ -133,6 +134,7 @@ pub struct Update {
 /// }
 /// ```
 pub fn Update::new(
+  project_id? : Int32,
   subject? : String,
   description? : String,
   notes? : String,
@@ -153,6 +155,7 @@ pub fn Update::new(
   uploads? : Array[@attachments.UploadToken],
 ) -> Update {
   {
+    project_id,
     subject,
     description,
     notes,
@@ -211,6 +214,7 @@ fn Create::to_body(self : Create) -> Json {
 ///|
 fn Update::to_body(self : Update) -> Json {
   let issue = @wire.present_members([
+    ("project_id", self.project_id.map(ToJson::to_json)),
     ("subject", self.subject.map(ToJson::to_json)),
     ("description", self.description.map(ToJson::to_json)),
     ("notes", self.notes.map(ToJson::to_json)),
