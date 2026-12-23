@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/Omochice/redmoon/compare/v1.2.0...v1.3.0) (2026-12-18)
+
+
+### Features
+
+* show typed characters as asterisks at the login prompt ([#138](https://github.com/Omochice/redmoon/issues/138)) ([ae0be9a](https://github.com/Omochice/redmoon/commit/ae0be9a263f9651cbaa8c238290e299dab6aa542))
+
 ## [1.2.0](https://github.com/Omochice/redmoon/compare/v1.1.0...v1.2.0) (2026-12-17)
 
 
