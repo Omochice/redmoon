@@ -10,6 +10,11 @@ The API key is kept in the OS keyring rather than in the MCP client's configurat
 ## Usage
 
 Prebuilt binaries for macOS, Linux, and Windows are attached to each [release](https://github.com/Omochice/redmoon/releases).
+The following systems are supported on a best-effort basis.
+
+- macOS on Apple silicon: the three newest major releases, currently macOS 15 and later
+- Linux on x86_64 and arm64: the Ubuntu LTS releases in standard support, currently Ubuntu 22.04 and later
+- Windows on x86_64: Windows 11
 
 ### login
 
