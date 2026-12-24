@@ -19,11 +19,12 @@ jobs:
       matrix:
         include:
           - target: aarch64-apple-darwin
-            runner: macos-15
+            runner: macos-26
+          # A binary may not start on an older glibc than it was built with, so Linux builds on the oldest supported Ubuntu.
           - target: x86_64-unknown-linux-gnu
-            runner: ubuntu-latest
+            runner: ubuntu-22.04
           - target: aarch64-unknown-linux-gnu
-            runner: ubuntu-24.04-arm
+            runner: ubuntu-22.04-arm
           - target: x86_64-pc-windows-msvc
             runner: windows-latest
             ext: .exe
@@ -36,6 +37,8 @@ jobs:
         shell: bash
     env:
       MOONBIT_INSTALL_VERSION: ${{ needs.toolchain.outputs.version }}
+      # Without it the macOS binary targets the macOS of the runner and links functions that older ones lack.
+      MACOSX_DEPLOYMENT_TARGET: "15.0"
     steps:
       - name: Disable auto CRLF
         if: runner.os == 'Windows'
