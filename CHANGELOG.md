@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/Omochice/redmoon/compare/v1.3.0...v1.4.0) (2026-12-23)
+
+
+### Features
+
+* move an issue to another project with redmine_issues ([#146](https://github.com/Omochice/redmoon/issues/146)) ([d333974](https://github.com/Omochice/redmoon/commit/d333974ebba2512d84d21c77c84547b1b28676a8))
+
 ## [1.3.0](https://github.com/Omochice/redmoon/compare/v1.2.0...v1.3.0) (2026-12-18)
 
 
